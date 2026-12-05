@@ -1,0 +1,67 @@
+# HireMotion
+
+Open-source, self-hosted job search platform: LaTeX resume and cover letter builder, job application tracker with analytics, and an AI mock interviewer (3D robot + webcam analysis).
+
+Full design: `docs/SPEC.md`. Build order and tasks: `docs/ROADMAP.md`. Read both before starting work.
+
+## Stack
+
+- **Frontend:** Next.js (App Router) + React + TypeScript + Tailwind + shadcn/ui. dnd-kit (Kanban), Recharts (charts), Monaco (LaTeX editor), PDF.js (preview), React Three Fiber (3D robot), MediaPipe (webcam, in browser only).
+- **Backend:** Python 3.12, FastAPI, Pydantic, SQLModel, Alembic.
+- **Workers:** ARQ on Redis. Workers: latex, ai, speech, import, scheduler.
+- **Storage:** PostgreSQL, Redis, MinIO (S3-compatible). SQLite allowed for a lightweight local mode.
+- **LaTeX:** Tectonic in a sandboxed container. Never enable shell-escape.
+- **AI:** LiteLLM only. Never call a provider SDK directly. Providers: Claude, OpenAI, Ollama (local).
+- **Speech:** faster-whisper (STT), Piper (TTS), Web Speech API as a browser fallback.
+- **API types:** generate the TS client from FastAPI's OpenAPI schema with openapi-typescript. Never hand-write API types.
+- **Run:** `docker compose up`.
+
+## Repo layout
+
+```
+apps/web            Next.js frontend
+apps/api            FastAPI app
+apps/workers        ARQ workers (latex, ai, speech, import, scheduler)
+packages/templates  LaTeX templates, one folder each: template.tex + manifest.json + preview.png
+packages/prompts    AI prompts as .md files
+packages/rubrics    interview grading rubrics (YAML)
+packages/question-banks  interview question banks per industry (YAML)
+assets/robots       .glb robot models
+docker/             compose file + sandbox images
+docs/               SPEC, ROADMAP, user and contributor docs
+```
+
+## Core principles
+
+1. **Nothing hardcoded.** Statuses, job fields, templates, prompts, rubrics, question banks, the robot model, the voice and the timers are data, config or plugins. Users and contributors must be able to change them without touching core code.
+2. **Master Profile is the single source of truth.** Resumes, cover letters and interview questions are generated from it.
+3. **Auto by default, editable always.** Generated resume content can be customized. A bullet the user edits by hand is locked and never overwritten by regeneration.
+4. **AI never invents experience.** Tailoring only rephrases or reorders what is in the profile. Show changes as a diff the user accepts or rejects.
+5. **Privacy first.** All data stays local. Encrypt API keys at rest. Webcam video never leaves the browser.
+6. **Providers are plugins.** LLM, STT, TTS and storage each go through an interface in the plugin registry.
+
+## Coding rules
+
+- Comments: simple and minimal. No filler, no banner comments, no restating the code.
+- When changing a file, output the full file, not partial snippets.
+- After every file change, `git add`, commit with a clear conventional message (`feat:`, `fix:`, `chore:`, `docs:`, `test:`), and push. End each reply with the commit command used.
+- Python: Ruff + mypy clean, type hints everywhere, pytest for tests.
+- TypeScript: strict mode, ESLint + Prettier clean, Vitest for unit tests, Playwright for end-to-end tests.
+- Database changes only through Alembic migrations.
+- Every new template must compile in CI.
+- Keep changes small and focused on one roadmap task at a time.
+
+## Commands
+
+Fill these in as they are created.
+
+```
+docker compose up              # run everything
+cd apps/api && pytest          # backend tests
+cd apps/web && pnpm test       # frontend tests
+cd apps/web && pnpm gen:api    # regenerate TS client from OpenAPI
+```
+
+## License
+
+AGPL-3.0. Contributors sign off commits (DCO): `git commit -s`.
