@@ -5,7 +5,7 @@ Work one task at a time, in order. Mark a task `[x]` when it is merged.
 ## v0.1 Foundation
 
 ### Setup
-- [ ] Monorepo layout from `CLAUDE.md`, AGPL-3.0 LICENSE, README stub, .gitignore, .editorconfig
+- [x] Monorepo layout from `CLAUDE.md`, AGPL-3.0 LICENSE, README stub, .gitignore, .editorconfig
 - [ ] `docker/compose.yml` with postgres, redis, minio, api, web, workers
 - [ ] FastAPI skeleton: health route, settings via pydantic-settings, SQLModel + Alembic set up
 - [ ] Next.js skeleton: Tailwind, shadcn/ui, app shell with sidebar (Profile, Studio, Tracker, Interview, Settings)

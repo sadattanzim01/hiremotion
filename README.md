@@ -1,0 +1,31 @@
+# HireMotion
+
+Open-source, self-hosted job search platform. Build LaTeX resumes, track applications and practise interviews, all on your own machine.
+
+> **Status:** early development, not usable yet. See the [roadmap](docs/ROADMAP.md).
+
+## Modules
+
+- **Master Profile:** enter your experience, projects, education and skills once.
+- **Resume & Cover Letter Studio:** LaTeX documents generated from your profile and tailored to each job.
+- **Job Tracker & Dashboard:** a Kanban board of applications, with analytics.
+- **Interview Room:** an AI mock interviewer with a 3D robot, voice and webcam feedback.
+
+## Quick start (planned)
+
+Not working yet. Once v0.1 ships:
+
+```sh
+docker compose up
+```
+
+## Docs
+
+- [Design specification](docs/SPEC.md)
+- [Roadmap](docs/ROADMAP.md)
+
+## License
+
+© 2026 Sadat Tanzim and HireMotion contributors.
+
+Licensed under [AGPL-3.0](LICENSE). Contributions must be signed off under the [DCO](https://developercertificate.org/): `git commit -s`.
