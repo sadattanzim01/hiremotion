@@ -63,7 +63,11 @@ cd apps/api && uv run ruff check . && uv run mypy           # lint + types
 cd apps/api && uv run alembic upgrade head                  # apply migrations
 cd apps/api && uv run alembic revision --autogenerate -m "…" # new migration
 cd apps/api && uv run uvicorn hiremotion_api.main:app --reload  # dev server
+cd apps/web && pnpm install                                 # install web deps
+cd apps/web && pnpm dev                                     # web dev server (localhost:3000)
 cd apps/web && pnpm test                                    # frontend tests
+cd apps/web && pnpm lint && pnpm typecheck                  # lint + types
+cd apps/web && pnpm format                                  # format with Prettier
 cd apps/web && pnpm gen:api                                 # regenerate TS client from OpenAPI
 ```
 
