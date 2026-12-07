@@ -220,7 +220,7 @@ Providers register with the plugin registry, and the active one per feature is c
 
 ## 9. Requirements to build it
 
-- Python 3.12+, Node.js 20+ with pnpm, Docker + Docker Compose, Git, VS Code.
+- Python 3.12+, Node.js 22.22+ or 24.15+ with pnpm, Docker + Docker Compose, Git, VS Code.
 - Blender (free) or a ready-made `.glb` robot model.
 - An AI API key, or Ollama with an ~8B model.
 - A public GitHub repo with Actions, Issues, Projects and Discussions enabled.
