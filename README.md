@@ -11,13 +11,16 @@ Open-source, self-hosted job search platform. Build LaTeX resumes, track applica
 - **Job Tracker & Dashboard:** a Kanban board of applications, with analytics.
 - **Interview Room:** an AI mock interviewer with a 3D robot, voice and webcam feedback.
 
-## Quick start (planned)
+## Quick start
 
-Not working yet. Once v0.1 ships:
+Not usable yet: only the database and queue start for now.
 
 ```sh
+cp .env.example .env    # optional, every setting has a default
 docker compose up
 ```
+
+Files are stored locally in the `hiremotion-files` Docker volume. S3-compatible storage will be an optional plugin.
 
 ## Docs
 

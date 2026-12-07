@@ -9,7 +9,7 @@ Full design: `docs/SPEC.md`. Build order and tasks: `docs/ROADMAP.md`. Read both
 - **Frontend:** Next.js (App Router) + React + TypeScript + Tailwind + shadcn/ui. dnd-kit (Kanban), Recharts (charts), Monaco (LaTeX editor), PDF.js (preview), React Three Fiber (3D robot), MediaPipe (webcam, in browser only).
 - **Backend:** Python 3.12, FastAPI, Pydantic, SQLModel, Alembic.
 - **Workers:** ARQ on Redis. Workers: latex, ai, speech, import, scheduler.
-- **Storage:** PostgreSQL, Redis, MinIO (S3-compatible). SQLite allowed for a lightweight local mode.
+- **Storage:** PostgreSQL, Redis. Files on local disk (the `hiremotion-files` volume) by default; S3-compatible storage is an optional plugin. SQLite allowed for a lightweight local mode.
 - **LaTeX:** Tectonic in a sandboxed container. Never enable shell-escape.
 - **AI:** LiteLLM only. Never call a provider SDK directly. Providers: Claude, OpenAI, Ollama (local).
 - **Speech:** faster-whisper (STT), Piper (TTS), Web Speech API as a browser fallback.

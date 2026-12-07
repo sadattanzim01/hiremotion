@@ -26,7 +26,7 @@ Background workers
   LaTeX worker | Speech worker | Job import worker | Scheduler | AI worker
         |                                                    |
 Storage                                              AI providers
-  PostgreSQL | Redis | MinIO | Editable files on disk    Cloud LLMs via user's API key, or Ollama locally
+  PostgreSQL | Redis | Local files | Editable files on disk    Cloud LLMs via user's API key, or Ollama locally
 ```
 
 - **Browser:** all UI. Webcam analysis (MediaPipe) runs here only.
@@ -37,6 +37,7 @@ Storage                                              AI providers
   - Speech: faster-whisper for STT, Piper for TTS with viseme data for lip-sync.
   - Import: scrapes a job posting from a pasted URL and sanitizes it.
   - Scheduler: marks jobs Ghosted after N days without updates.
+- **File storage:** generated PDFs and uploads go through `StorageProvider`. The default is local files in the `hiremotion-files` Docker volume; S3-compatible storage is an optional plugin.
 - **Editable files on disk:** `templates/`, `prompts/`, `rubrics/`, `question-banks/`, `robots/`.
 
 ## 3. Modules
@@ -151,7 +152,7 @@ class StorageProvider(Protocol):
     async def get(self, key: str) -> bytes: ...
 ```
 
-Providers register with the plugin registry, and the active one per feature is chosen in Settings.
+Providers register with the plugin registry, and the active one per feature is chosen in Settings. Storage ships with `LocalStorageProvider`; an `S3StorageProvider` can be added as an optional plugin.
 
 ## 6. Functional requirements
 
@@ -209,7 +210,7 @@ Providers register with the plugin registry, and the active one per feature is c
 | LaTeX | Tectonic in a locked-down container |
 | AI | LiteLLM → Claude / OpenAI / Ollama |
 | Speech | faster-whisper, Piper TTS, Web Speech fallback |
-| Files | MinIO |
+| Files | Local volume by default, S3-compatible optional |
 | API client | openapi-typescript |
 | Testing | pytest, Vitest, Playwright |
 | Code quality | Ruff, mypy, ESLint, Prettier, pre-commit |
