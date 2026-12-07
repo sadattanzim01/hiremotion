@@ -1,6 +1,6 @@
 name: hiremotion
 
-# api, web and workers are under the "app" profile until their Dockerfiles exist.
+# web and workers are under the "app" profile until their Dockerfiles exist.
 # Run them with: docker compose --profile app up
 
 x-app-env: &app-env
@@ -42,7 +42,6 @@ services:
       retries: 10
 
   api:
-    profiles: [app]
     build: ../apps/api
     restart: unless-stopped
     environment:

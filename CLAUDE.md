@@ -56,10 +56,15 @@ docs/               SPEC, ROADMAP, user and contributor docs
 Fill these in as they are created.
 
 ```
-docker compose up              # run everything
-cd apps/api && pytest          # backend tests
-cd apps/web && pnpm test       # frontend tests
-cd apps/web && pnpm gen:api    # regenerate TS client from OpenAPI
+docker compose up                                           # run everything
+cd apps/api && uv sync                                      # install api deps
+cd apps/api && uv run pytest                                # backend tests
+cd apps/api && uv run ruff check . && uv run mypy           # lint + types
+cd apps/api && uv run alembic upgrade head                  # apply migrations
+cd apps/api && uv run alembic revision --autogenerate -m "…" # new migration
+cd apps/api && uv run uvicorn hiremotion_api.main:app --reload  # dev server
+cd apps/web && pnpm test                                    # frontend tests
+cd apps/web && pnpm gen:api                                 # regenerate TS client from OpenAPI
 ```
 
 ## License

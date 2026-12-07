@@ -7,7 +7,7 @@ Work one task at a time, in order. Mark a task `[x]` when it is merged.
 ### Setup
 - [x] Monorepo layout from `CLAUDE.md`, AGPL-3.0 LICENSE, README stub, .gitignore, .editorconfig
 - [x] `docker/compose.yml` with postgres, redis, api, web, workers (local file volume)
-- [ ] FastAPI skeleton: health route, settings via pydantic-settings, SQLModel + Alembic set up
+- [x] FastAPI skeleton: health route, settings via pydantic-settings, SQLModel + Alembic set up
 - [ ] Next.js skeleton: Tailwind, shadcn/ui, app shell with sidebar (Profile, Studio, Tracker, Interview, Settings)
 - [ ] OpenAPI → TS client generation script (`pnpm gen:api`)
 - [ ] pre-commit with Ruff, mypy, ESLint, Prettier
