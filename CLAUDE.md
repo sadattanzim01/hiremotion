@@ -68,7 +68,9 @@ cd apps/web && pnpm dev                                     # web dev server (lo
 cd apps/web && pnpm test                                    # frontend tests
 cd apps/web && pnpm lint && pnpm typecheck                  # lint + types
 cd apps/web && pnpm format                                  # format with Prettier
-cd apps/web && pnpm gen:api                                 # regenerate TS client from OpenAPI
+cd apps/web && pnpm gen:api                                 # export OpenAPI schema + regenerate TS types
+cd apps/web && pnpm gen:api:check                           # fail if generated TS types are stale
+cd apps/api && uv run python -m hiremotion_api.openapi      # export apps/api/openapi.json only
 ```
 
 ## License
