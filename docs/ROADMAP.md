@@ -11,7 +11,7 @@ Work one task at a time, in order. Mark a task `[x]` when it is merged.
 - [x] Next.js skeleton: Tailwind, shadcn/ui, app shell with sidebar (Profile, Studio, Tracker, Interview, Settings)
 - [x] OpenAPI → TS client generation script (`pnpm gen:api`)
 - [x] pre-commit with Ruff, mypy, ESLint, Prettier
-- [ ] GitHub Actions: lint + tests for api and web
+- [x] GitHub Actions: lint + tests for api and web
 
 ### Master Profile
 - [ ] Models + migrations: profiles, experiences, projects, education, skills, bullets
