@@ -4,11 +4,17 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.routing import APIRoute
 
 from hiremotion_api import __version__
 from hiremotion_api.config import Settings, get_settings
 from hiremotion_api.db import make_engine
 from hiremotion_api.routes import health
+
+
+def operation_id(route: APIRoute) -> str:
+    # The route function name, so generated client types read well. Must be unique.
+    return route.name
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -21,7 +27,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         app.state.engine.dispose()
 
-    app = FastAPI(title="HireMotion API", version=__version__, lifespan=lifespan)
+    app = FastAPI(
+        title="HireMotion API",
+        version=__version__,
+        lifespan=lifespan,
+        generate_unique_id_function=operation_id,
+    )
     app.state.settings = settings
     app.add_middleware(
         CORSMiddleware,
