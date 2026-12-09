@@ -57,6 +57,8 @@ Fill these in as they are created.
 
 ```
 docker compose up                                           # run everything
+uv tool install pre-commit && pre-commit install            # git hooks, once per clone
+pre-commit run --all-files                                  # run every hook on the whole repo
 cd apps/api && uv sync                                      # install api deps
 cd apps/api && uv run pytest                                # backend tests
 cd apps/api && uv run ruff check . && uv run mypy           # lint + types

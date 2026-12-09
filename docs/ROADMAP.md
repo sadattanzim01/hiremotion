@@ -10,7 +10,7 @@ Work one task at a time, in order. Mark a task `[x]` when it is merged.
 - [x] FastAPI skeleton: health route, settings via pydantic-settings, SQLModel + Alembic set up
 - [x] Next.js skeleton: Tailwind, shadcn/ui, app shell with sidebar (Profile, Studio, Tracker, Interview, Settings)
 - [x] OpenAPI → TS client generation script (`pnpm gen:api`)
-- [ ] pre-commit with Ruff, mypy, ESLint, Prettier
+- [x] pre-commit with Ruff, mypy, ESLint, Prettier
 - [ ] GitHub Actions: lint + tests for api and web
 
 ### Master Profile

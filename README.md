@@ -31,4 +31,4 @@ Files are stored locally in the `hiremotion-files` Docker volume. S3-compatible 
 
 © 2026 Sadat Tanzim and HireMotion contributors.
 
-Licensed under [AGPL-3.0](LICENSE). Contributions must be signed off under the [DCO](https://developercertificate.org/): `git commit -s`.
+Licensed under [AGPL-3.0](LICENSE). Contributions must be signed off under the [DCO](https://developercertificate.org/): `git commit -s`. Install the git hooks once per clone: `uv tool install pre-commit && pre-commit install`.

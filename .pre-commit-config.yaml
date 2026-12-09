@@ -1,0 +1,67 @@
+# Install once: uv tool install pre-commit && pre-commit install
+# Local hooks run the tool versions pinned in apps/api/uv.lock and apps/web/pnpm-lock.yaml.
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: \.md$
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: [--allow-multiple-documents] # pnpm-lock.yaml has two documents
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=500]
+      - id: detect-private-key
+
+  - repo: local
+    hooks:
+      - id: no-env-files
+        name: block .env files
+        language: fail
+        entry: .env files hold secrets and must not be committed (only .env.example is allowed)
+        files: (^|/)\.env(\..+)?$
+        exclude: (^|/)\.env\.example$
+
+      - id: ruff
+        name: ruff check
+        language: system
+        entry: bash -c 'cd apps/api && uv run ruff check --fix "${@#apps/api/}"' --
+        files: ^apps/api/.*\.py$
+
+      - id: ruff-format
+        name: ruff format
+        language: system
+        entry: bash -c 'cd apps/api && uv run ruff format "${@#apps/api/}"' --
+        files: ^apps/api/.*\.py$
+
+      # Whole project: strict mode needs the full import graph.
+      - id: mypy
+        name: mypy
+        language: system
+        entry: bash -c 'cd apps/api && uv run mypy'
+        files: ^apps/api/(.*\.py|pyproject\.toml)$
+        pass_filenames: false
+
+      - id: eslint
+        name: eslint
+        language: system
+        entry: bash -c 'cd apps/web && pnpm exec eslint --fix --max-warnings=0 --no-warn-ignored "${@#apps/web/}"' --
+        files: ^apps/web/.*\.(js|jsx|mjs|cjs|ts|tsx|mts|cts)$
+
+      - id: prettier
+        name: prettier
+        language: system
+        entry: bash -c 'cd apps/web && pnpm exec prettier --write --ignore-unknown "${@#apps/web/}"' --
+        files: ^apps/web/
+
+      # Re-exports openapi.json (the hook fails if it changed), then checks the TS types match it.
+      - id: gen-api-check
+        name: OpenAPI schema and TS types up to date
+        language: system
+        entry: bash -c 'uv run --directory apps/api python -m hiremotion_api.openapi > /dev/null && cd apps/web && pnpm gen:api:check'
+        files: ^apps/api/(.*\.py|openapi\.json)$|^apps/web/src/lib/api/
+        pass_filenames: false
