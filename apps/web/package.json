@@ -15,7 +15,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "gen:api": "uv run --directory ../api python -m hiremotion_api.openapi && openapi-typescript ../api/openapi.json -o src/lib/api/schema.d.ts",
+    "gen:api:check": "openapi-typescript ../api/openapi.json -o src/lib/api/schema.d.ts --check"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -25,6 +27,7 @@
     "lucide-react": "^1.88.0",
     "next": "16.5.0",
     "next-themes": "^0.4.6",
+    "openapi-fetch": "^0.17.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "shadcn": "^4.24.1",
@@ -42,6 +45,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "jsdom": "^31.0.1",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
