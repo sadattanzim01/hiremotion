@@ -71,7 +71,11 @@ services:
         condition: service_healthy
 
   web:
-    build: ../apps/web
+    build:
+      context: ../apps/web
+      args:
+        # Inlined at build time: run `docker compose up --build web` after changing it.
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:${API_PORT:-8000}}
     restart: unless-stopped
     environment:
       API_URL: http://api:8000
