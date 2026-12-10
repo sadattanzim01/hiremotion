@@ -1,5 +1,7 @@
 # HireMotion
 
+[![CI](https://github.com/sadattanzim01/hiremotion/actions/workflows/ci.yml/badge.svg)](https://github.com/sadattanzim01/hiremotion/actions/workflows/ci.yml)
+
 Open-source, self-hosted job search platform. Build LaTeX resumes, track applications and practise interviews, all on your own machine.
 
 > **Status:** early development, not usable yet. See the [roadmap](docs/ROADMAP.md).
