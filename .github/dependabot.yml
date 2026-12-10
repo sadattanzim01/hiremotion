@@ -1,5 +1,6 @@
 version: 2
 
+# Major version bumps are done by hand. Security updates are not affected by these ignores.
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -7,6 +8,9 @@ updates:
       interval: weekly
     commit-message:
       prefix: chore(ci)
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       actions:
         patterns: ["*"]
@@ -17,6 +21,9 @@ updates:
       interval: weekly
     commit-message:
       prefix: chore(deps)
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       api-minor-patch:
         update-types: [minor, patch]
@@ -28,6 +35,9 @@ updates:
       interval: weekly
     commit-message:
       prefix: chore(deps)
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       web-minor-patch:
         update-types: [minor, patch]
