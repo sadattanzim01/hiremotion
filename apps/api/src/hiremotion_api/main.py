@@ -9,7 +9,7 @@ from fastapi.routing import APIRoute
 from hiremotion_api import __version__
 from hiremotion_api.config import Settings, get_settings
 from hiremotion_api.db import make_engine
-from hiremotion_api.routes import health
+from hiremotion_api.routes import health, profile_items, profiles
 
 
 def operation_id(route: APIRoute) -> str:
@@ -42,6 +42,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(health.router)
+    app.include_router(profiles.router)
+    app.include_router(profile_items.router)
     return app
 
 
