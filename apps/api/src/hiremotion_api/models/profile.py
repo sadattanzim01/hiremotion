@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 from typing import Any, TypedDict
 
 from sqlalchemy import CheckConstraint
@@ -27,6 +28,11 @@ def parent_fk(table: str) -> Any:
 
 def current_has_no_end() -> CheckConstraint:
     return CheckConstraint("NOT (is_current AND end_date IS NOT NULL)", name="current_has_no_end")
+
+
+def optional() -> Any:
+    # For PATCH bodies: leaving the field out keeps it, and null is rejected.
+    return Field(default=None)
 
 
 class Dated(SQLModel):
@@ -132,3 +138,127 @@ class Bullet(BulletBase, TableBase, table=True):
     experience_id: uuid.UUID | None = parent_fk("experiences")
     project_id: uuid.UUID | None = parent_fk("projects")
     education_id: uuid.UUID | None = parent_fk("education")
+
+
+# API schemas. A create body without a position appends the item.
+
+
+class ProfileCreate(ProfileBase):
+    pass
+
+
+class ExperienceCreate(ExperienceBase):
+    pass
+
+
+class ProjectCreate(ProjectBase):
+    pass
+
+
+class EducationCreate(EducationBase):
+    pass
+
+
+class SkillCreate(SkillBase):
+    pass
+
+
+class BulletCreate(BulletBase):
+    pass
+
+
+class ReadBase(SQLModel):
+    id: uuid.UUID
+    created_at: datetime
+    updated_at: datetime
+
+
+class DatedUpdate(SQLModel):
+    start_date: PartialDate | None = None
+    end_date: PartialDate | None = None
+    is_current: bool = optional()
+
+
+class TagsUpdate(SQLModel):
+    tags: list[str] = optional()
+
+
+class ProfileUpdate(SQLModel):
+    full_name: str = optional()
+    headline: str | None = None
+    email: str | None = None
+    phone: str | None = None
+    location: str | None = None
+    summary: str | None = None
+    links: list[Link] = optional()
+
+
+class ExperienceUpdate(DatedUpdate, TagsUpdate):
+    company: str = optional()
+    title: str = optional()
+    location: str | None = None
+
+
+class ProjectUpdate(DatedUpdate, TagsUpdate):
+    name: str = optional()
+    role: str | None = None
+    url: str | None = None
+
+
+class EducationUpdate(DatedUpdate, TagsUpdate):
+    institution: str = optional()
+    degree: str | None = None
+    field_of_study: str | None = None
+    location: str | None = None
+    grade: str | None = None
+
+
+class SkillUpdate(TagsUpdate):
+    name: str = optional()
+    category: str | None = None
+
+
+class BulletUpdate(TagsUpdate):
+    text: str = optional()
+
+
+class BulletRead(BulletBase, ReadBase):
+    experience_id: uuid.UUID | None
+    project_id: uuid.UUID | None
+    education_id: uuid.UUID | None
+
+
+class ExperienceRead(ExperienceBase, ReadBase):
+    profile_id: uuid.UUID
+    bullets: list[BulletRead]
+
+
+class ProjectRead(ProjectBase, ReadBase):
+    profile_id: uuid.UUID
+    bullets: list[BulletRead]
+
+
+class EducationRead(EducationBase, ReadBase):
+    profile_id: uuid.UUID
+    bullets: list[BulletRead]
+
+
+class SkillRead(SkillBase, ReadBase):
+    profile_id: uuid.UUID
+
+
+class ProfileSummary(ProfileBase, ReadBase):
+    pass
+
+
+class ProfileRead(ProfileBase, ReadBase):
+    experiences: list[ExperienceRead]
+    projects: list[ProjectRead]
+    education: list[EducationRead]
+    skills: list[SkillRead]
+
+
+class Order(SQLModel):
+    """Every child id of one parent, in the new order."""
+
+    ids: list[uuid.UUID]

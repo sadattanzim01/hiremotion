@@ -69,3 +69,11 @@ def engine(alembic_config: Config, db_url: str) -> Iterator[Engine]:
     engine = make_engine(db_url)
     yield engine
     engine.dispose()
+
+
+@pytest.fixture
+def api_client(engine: Engine, db_url: str, tmp_path: Path) -> Iterator[TestClient]:
+    """A client whose app uses the migrated database, on each available backend."""
+    settings = Settings(_env_file=None, database_url=db_url, files_dir=tmp_path / "files")
+    with TestClient(create_app(settings)) as test_client:
+        yield test_client
