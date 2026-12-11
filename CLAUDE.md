@@ -61,6 +61,7 @@ uv tool install pre-commit && pre-commit install            # git hooks, once pe
 pre-commit run --all-files                                  # run every hook on the whole repo
 cd apps/api && uv sync                                      # install api deps
 cd apps/api && uv run pytest                                # backend tests
+cd apps/api && TEST_POSTGRES_URL=postgresql+psycopg://…/x_test uv run pytest  # db tests on Postgres too; wipes that db
 cd apps/api && uv run ruff check . && uv run mypy           # lint + types
 cd apps/api && uv run alembic upgrade head                  # apply migrations
 cd apps/api && uv run alembic revision --autogenerate -m "…" # new migration

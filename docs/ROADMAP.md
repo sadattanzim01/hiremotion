@@ -14,7 +14,7 @@ Work one task at a time, in order. Mark a task `[x]` when it is merged.
 - [x] GitHub Actions: lint + tests for api and web
 
 ### Master Profile
-- [ ] Models + migrations: profiles, experiences, projects, education, skills, bullets
+- [x] Models + migrations: profiles, experiences, projects, education, skills, bullets
 - [ ] CRUD API with tests
 - [ ] Profile editor UI: sections, add/edit/reorder items and bullets, tags
 

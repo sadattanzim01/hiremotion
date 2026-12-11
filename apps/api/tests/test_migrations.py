@@ -1,19 +1,29 @@
-from pathlib import Path
-
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, inspect
 
-API_DIR = Path(__file__).resolve().parents[1]
+PROFILE_TABLES = {"profiles", "experiences", "projects", "education", "skills", "bullets"}
 
 
-def test_upgrade_head_on_empty_sqlite(tmp_path: Path) -> None:
-    url = f"sqlite:///{tmp_path / 'migrate.db'}"
-    config = Config(API_DIR / "alembic.ini")
-    config.set_main_option("sqlalchemy.url", url)
-
-    command.upgrade(config, "head")
-
+def table_names(url: str) -> set[str]:
     engine = create_engine(url)
-    assert "alembic_version" in inspect(engine).get_table_names()
+    names = set(inspect(engine).get_table_names())
     engine.dispose()
+    return names
+
+
+def test_upgrade_downgrade_upgrade(alembic_config: Config, db_url: str) -> None:
+    command.upgrade(alembic_config, "head")
+    assert table_names(db_url) >= PROFILE_TABLES
+
+    command.downgrade(alembic_config, "base")
+    assert table_names(db_url) == {"alembic_version"}
+
+    command.upgrade(alembic_config, "head")
+    assert table_names(db_url) >= PROFILE_TABLES
+
+
+def test_models_match_migrations(alembic_config: Config) -> None:
+    command.upgrade(alembic_config, "head")
+    # Raises if autogenerate would write a new migration.
+    command.check(alembic_config)

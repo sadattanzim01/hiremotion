@@ -15,6 +15,23 @@ permissions:
 jobs:
   api:
     runs-on: ubuntu-latest
+    services:
+      # Database tests run on SQLite and on this Postgres.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: hiremotion
+          POSTGRES_PASSWORD: hiremotion
+          POSTGRES_DB: hiremotion_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hiremotion -d hiremotion_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_POSTGRES_URL: postgresql+psycopg://hiremotion:hiremotion@localhost:5432/hiremotion_test
     defaults:
       run:
         working-directory: apps/api
