@@ -117,8 +117,13 @@ Rubrics and question banks are YAML files and can be edited.
 
 | Table | Key fields |
 |---|---|
-| profiles | name, contact, summary, links |
-| experiences, projects, education, skills, certifications | profile, ordered items, bullets, tags |
+| profiles | full name, headline, email, phone, location, summary, links (JSON) |
+| experiences | profile, company, title, location, start/end date, is current, position, tags |
+| projects | profile, name, role, URL, start/end date, is current, position, tags |
+| education | profile, institution, degree, field of study, location, grade, start/end date, is current, position, tags |
+| skills | profile, name, category, position, tags |
+| bullets | one parent (experience, project or education), text, position, tags |
+| certifications, awards, volunteering, custom sections | later; same shape as the item tables |
 | bullet_locks | bullet, locked text |
 | templates | id, industry, manifest, version |
 | documents | type (resume/cover_letter), template, job, LaTeX source, PDF path, version, parent version |
@@ -133,6 +138,15 @@ Rubrics and question banks are YAML files and can be edited.
 | answers | question, transcript, audio path, scores (JSON), feedback, better answer, webcam metrics (JSON) |
 | settings | key, value (JSON) |
 | providers | kind (llm/stt/tts/storage), name, config (JSON), encrypted key |
+
+Conventions:
+
+- Primary keys are UUIDs. Every table has `created_at` and `updated_at` (UTC).
+- Dates on profile items are `YYYY` or `YYYY-MM` text; an item with `is_current` has no end date.
+- `position` orders items and bullets. It is not unique, so reordering never conflicts.
+- Tags are a JSON list of strings (JSONB on Postgres).
+- Children are deleted with their parent (`ON DELETE CASCADE`).
+- Single-user v1: the schema allows several profiles, the API exposes one.
 
 ## 5. Plugin interfaces
 
