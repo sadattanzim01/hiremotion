@@ -417,7 +417,7 @@ export interface components {
              * Position
              * @default 0
              */
-            position: number;
+            position?: number;
             /** Tags */
             tags?: string[];
             /** Text */
@@ -443,7 +443,7 @@ export interface components {
              * Position
              * @default 0
              */
-            position: number;
+            position?: number;
             /** Project Id */
             project_id: string | null;
             /** Tags */
@@ -479,14 +479,14 @@ export interface components {
              * Is Current
              * @default false
              */
-            is_current: boolean;
+            is_current?: boolean;
             /** Location */
             location?: string | null;
             /**
              * Position
              * @default 0
              */
-            position: number;
+            position?: number;
             /** Start Date */
             start_date?: string | null;
             /** Tags */
@@ -520,14 +520,14 @@ export interface components {
              * Is Current
              * @default false
              */
-            is_current: boolean;
+            is_current?: boolean;
             /** Location */
             location?: string | null;
             /**
              * Position
              * @default 0
              */
-            position: number;
+            position?: number;
             /**
              * Profile Id
              * Format: uuid
@@ -574,14 +574,14 @@ export interface components {
              * Is Current
              * @default false
              */
-            is_current: boolean;
+            is_current?: boolean;
             /** Location */
             location?: string | null;
             /**
              * Position
              * @default 0
              */
-            position: number;
+            position?: number;
             /** Start Date */
             start_date?: string | null;
             /** Tags */
@@ -611,14 +611,14 @@ export interface components {
              * Is Current
              * @default false
              */
-            is_current: boolean;
+            is_current?: boolean;
             /** Location */
             location?: string | null;
             /**
              * Position
              * @default 0
              */
-            position: number;
+            position?: number;
             /**
              * Profile Id
              * Format: uuid
@@ -797,14 +797,14 @@ export interface components {
              * Is Current
              * @default false
              */
-            is_current: boolean;
+            is_current?: boolean;
             /** Name */
             name: string;
             /**
              * Position
              * @default 0
              */
-            position: number;
+            position?: number;
             /** Role */
             role?: string | null;
             /** Start Date */
@@ -834,14 +834,14 @@ export interface components {
              * Is Current
              * @default false
              */
-            is_current: boolean;
+            is_current?: boolean;
             /** Name */
             name: string;
             /**
              * Position
              * @default 0
              */
-            position: number;
+            position?: number;
             /**
              * Profile Id
              * Format: uuid
@@ -888,7 +888,7 @@ export interface components {
              * Position
              * @default 0
              */
-            position: number;
+            position?: number;
             /** Tags */
             tags?: string[];
         };
@@ -912,7 +912,7 @@ export interface components {
              * Position
              * @default 0
              */
-            position: number;
+            position?: number;
             /**
              * Profile Id
              * Format: uuid
