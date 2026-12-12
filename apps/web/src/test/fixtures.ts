@@ -1,0 +1,59 @@
+import type { Bullet, Item, Profile } from "@/lib/profile/types";
+
+const stamp = {
+  created_at: "2026-01-01T00:00:00Z",
+  updated_at: "2026-01-01T00:00:00Z",
+};
+
+export function makeBullet(id: string, text: string, itemId = "exp-1"): Bullet {
+  return {
+    ...stamp,
+    id,
+    text,
+    tags: [],
+    position: 0,
+    experience_id: itemId,
+    project_id: null,
+    education_id: null,
+  };
+}
+
+export function makeExperience(
+  id: string,
+  title: string,
+  bullets: Bullet[] = [],
+): Item<"experiences"> {
+  return {
+    ...stamp,
+    id,
+    profile_id: "p-1",
+    title,
+    company: "Acme",
+    location: null,
+    start_date: "2022-01",
+    end_date: null,
+    is_current: true,
+    position: 0,
+    tags: [],
+    bullets,
+  };
+}
+
+export function makeProfile(overrides: Partial<Profile> = {}): Profile {
+  return {
+    ...stamp,
+    id: "p-1",
+    full_name: "Ada Lovelace",
+    headline: null,
+    email: "ada@example.com",
+    phone: null,
+    location: null,
+    summary: null,
+    links: [],
+    experiences: [],
+    projects: [],
+    education: [],
+    skills: [],
+    ...overrides,
+  };
+}
