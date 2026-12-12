@@ -16,7 +16,12 @@ export function apiBaseUrl(): string {
 }
 
 export function createApiClient(options: ClientOptions = {}) {
-  return createClient<paths>({ baseUrl: apiBaseUrl(), ...options });
+  return createClient<paths>({
+    baseUrl: apiBaseUrl(),
+    // Looked up per request, so tests can stub the global fetch.
+    fetch: (request) => globalThis.fetch(request),
+    ...options,
+  });
 }
 
 export const api = createApiClient();
