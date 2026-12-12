@@ -33,7 +33,7 @@ export function moveById<T extends { id: string }>(
   return arrayMove(items, from, to);
 }
 
-type HandleProps = ComponentProps<"button">;
+export type HandleProps = ComponentProps<"button">;
 
 export function SortableList<T extends { id: string }>({
   items,

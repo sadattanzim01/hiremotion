@@ -1,7 +1,7 @@
 "use client";
 
 import { PencilIcon, PlusIcon } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,8 +22,9 @@ import {
 import type { AnySection } from "@/config/profile-sections";
 import { itemApi, type ItemApi } from "@/lib/profile/api";
 import { itemsLens, useProfileMutation, useReorder } from "@/lib/profile/hooks";
-import type { Item, ItemKind, Profile } from "@/lib/profile/types";
+import type { BulletKind, Item, ItemKind, Profile } from "@/lib/profile/types";
 
+import { BulletList } from "./bullet-list";
 import { ConfirmDelete } from "./confirm-delete";
 import { ItemForm, type ItemBody } from "./item-form";
 import { DragHandle, SortableList } from "./sortable-list";
@@ -34,12 +35,10 @@ export function ItemSection({
   section,
   profile,
   tagSuggestions,
-  renderBullets,
 }: {
   section: AnySection;
   profile: Profile;
   tagSuggestions: string[];
-  renderBullets?: (item: Item) => ReactNode;
 }) {
   const [editing, setEditing] = useState<Editing>(null);
   // Bodies come from config-driven forms; the server validates their shape.
@@ -127,7 +126,16 @@ export function ItemSection({
                       onConfirm={() => remove.mutate(item.id)}
                     />
                   </div>
-                  {renderBullets?.(item)}
+                  {section.hasBullets && "bullets" in item && (
+                    <BulletList
+                      kind={section.kind as BulletKind}
+                      itemId={item.id}
+                      itemTitle={title}
+                      bullets={item.bullets}
+                      profileId={profile.id}
+                      tagSuggestions={tagSuggestions}
+                    />
+                  )}
                 </div>
               );
             }}
