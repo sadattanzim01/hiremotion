@@ -3,6 +3,7 @@ import type { components } from "@/lib/api/client";
 type Schemas = components["schemas"];
 
 export type Profile = Schemas["ProfileRead"];
+export type ProfileCreate = Schemas["ProfileCreate"];
 export type ProfileUpdate = Schemas["ProfileUpdate"];
 export type Link = Schemas["Link"];
 export type Bullet = Schemas["BulletRead"];

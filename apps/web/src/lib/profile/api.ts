@@ -8,6 +8,8 @@ import type {
   BulletUpdate,
   ItemKind,
   ItemTypes,
+  ProfileCreate,
+  ProfileUpdate,
 } from "./types";
 
 export interface ItemApi<K extends ItemKind> {
@@ -197,5 +199,18 @@ export function updateBullet(bullet_id: string, body: BulletUpdate) {
 export function removeBullet(bullet_id: string) {
   return unwrap(
     api.DELETE("/bullets/{bullet_id}", { params: { path: { bullet_id } } }),
+  );
+}
+
+export function createProfile(body: ProfileCreate) {
+  return unwrap(api.POST("/profiles", { body }));
+}
+
+export function updateProfile(profile_id: string, body: ProfileUpdate) {
+  return unwrap(
+    api.PATCH("/profiles/{profile_id}", {
+      params: { path: { profile_id } },
+      body,
+    }),
   );
 }
