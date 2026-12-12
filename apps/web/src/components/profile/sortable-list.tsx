@@ -40,7 +40,8 @@ export function SortableList<T extends { id: string }>({
   onReorder,
   children,
   className,
-}: {
+  ...listProps
+}: Omit<ComponentProps<"ul">, "children" | "onReorder"> & {
   items: T[];
   onReorder: (items: T[]) => void;
   children: (item: T, handle: HandleProps) => ReactNode;
@@ -66,7 +67,7 @@ export function SortableList<T extends { id: string }>({
       onDragEnd={onDragEnd}
     >
       <SortableContext items={items} strategy={verticalListSortingStrategy}>
-        <ul className={cn("flex flex-col gap-2", className)}>
+        <ul className={cn("flex flex-col gap-2", className)} {...listProps}>
           {items.map((item) => (
             <SortableRow key={item.id} id={item.id}>
               {(handle) => children(item, handle)}

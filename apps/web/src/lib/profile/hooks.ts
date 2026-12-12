@@ -7,7 +7,7 @@ import {
 
 import { $api } from "@/lib/api/query";
 
-import type { BulletKind, ItemKind, Profile } from "./types";
+import type { Bullet, BulletKind, Item, ItemKind, Profile } from "./types";
 
 export function profileQuery(profileId: string) {
   return $api.queryOptions("get", "/profiles/{profile_id}", {
@@ -38,24 +38,19 @@ export function useProfileMutation<TVars, TData = unknown>(
   });
 }
 
-interface Lens<T> {
+export interface Lens<T> {
   get(profile: Profile): T[];
   set(profile: Profile, list: T[]): Profile;
 }
 
-export function itemsLens<K extends ItemKind>(
-  kind: K,
-): Lens<Profile[K][number]> {
+export function itemsLens(kind: ItemKind): Lens<Item> {
   return {
     get: (profile) => profile[kind],
     set: (profile, list) => ({ ...profile, [kind]: list }),
   };
 }
 
-export function bulletsLens(
-  kind: BulletKind,
-  itemId: string,
-): Lens<Profile[BulletKind][number]["bullets"][number]> {
+export function bulletsLens(kind: BulletKind, itemId: string): Lens<Bullet> {
   return {
     get: (profile) =>
       profile[kind].find((item) => item.id === itemId)?.bullets ?? [],

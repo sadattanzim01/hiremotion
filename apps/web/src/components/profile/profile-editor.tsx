@@ -2,10 +2,13 @@
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { profileSections } from "@/config/profile-sections";
 import { useProfile, useProfiles } from "@/lib/profile/hooks";
+import { allTags } from "@/lib/profile/tags";
 
 import { ContactCard } from "./contact-card";
 import { CreateProfile } from "./create-profile";
+import { ItemSection } from "./item-section";
 
 export function ProfileEditor() {
   // Single-user: the first profile is the Master Profile.
@@ -26,11 +29,20 @@ function ProfileSections({ profileId }: { profileId: string }) {
   if (query.isPending) return <EditorSkeleton />;
   if (query.isError) return <LoadError onRetry={() => void query.refetch()} />;
   const profile = query.data;
+  const tags = allTags(profile);
 
   return (
     <div className="flex flex-col gap-6">
       {/* Keyed so the form restarts from saved values after each save. */}
       <ContactCard key={profile.updated_at} profile={profile} />
+      {profileSections.map((section) => (
+        <ItemSection
+          key={section.kind}
+          section={section}
+          profile={profile}
+          tagSuggestions={tags}
+        />
+      ))}
     </div>
   );
 }
