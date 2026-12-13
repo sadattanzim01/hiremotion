@@ -76,6 +76,8 @@ cd apps/web && pnpm format                                  # format with Pretti
 cd apps/web && pnpm gen:api                                 # export OpenAPI schema + regenerate TS types
 cd apps/web && pnpm gen:api:check                           # fail if generated TS types are stale
 cd apps/api && uv run python -m hiremotion_api.openapi      # export apps/api/openapi.json only
+docker/latex-sandbox/run-tests.sh                           # build LaTeX sandbox + isolation tests (Docker)
+cd docker/latex-sandbox && uv run ruff check . && uv run mypy  # sandbox lint + types
 ```
 
 ## License

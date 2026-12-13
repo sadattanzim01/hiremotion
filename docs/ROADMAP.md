@@ -21,7 +21,7 @@ Work one task at a time, in order. Mark a task `[x]` when it is merged.
 - [ ] More profile sections: certifications, awards, volunteering, custom sections (models, API, UI)
 
 ### LaTeX pipeline
-- [ ] Sandboxed Tectonic image (no shell-escape, no network, limits)
+- [x] Sandboxed Tectonic image (no shell-escape, no network, limits)
 - [ ] LaTeX worker: compile job via ARQ, store PDF via StorageProvider, return errors cleanly
 - [ ] Template loader: read `packages/templates/*/manifest.json`, render with custom delimiters
 - [ ] 5 starter templates: tech, finance, healthcare, academia CV, general/new grad
