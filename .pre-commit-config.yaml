@@ -58,6 +58,25 @@ repos:
         entry: bash -c 'cd apps/web && pnpm exec prettier --write --ignore-unknown "${@#apps/web/}"' --
         files: ^apps/web/
 
+      - id: ruff-latex-sandbox
+        name: ruff check (latex-sandbox)
+        language: system
+        entry: bash -c 'cd docker/latex-sandbox && uv run ruff check --fix "${@#docker/latex-sandbox/}"' --
+        files: ^docker/latex-sandbox/.*\.py$
+
+      - id: ruff-format-latex-sandbox
+        name: ruff format (latex-sandbox)
+        language: system
+        entry: bash -c 'cd docker/latex-sandbox && uv run ruff format "${@#docker/latex-sandbox/}"' --
+        files: ^docker/latex-sandbox/.*\.py$
+
+      - id: mypy-latex-sandbox
+        name: mypy (latex-sandbox)
+        language: system
+        entry: bash -c 'cd docker/latex-sandbox && uv run mypy'
+        files: ^docker/latex-sandbox/(.*\.py|pyproject\.toml)$
+        pass_filenames: false
+
       # Re-exports openapi.json (the hook fails if it changed), then checks the TS types match it.
       - id: gen-api-check
         name: OpenAPI schema and TS types up to date
