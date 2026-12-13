@@ -41,12 +41,19 @@ export default defineConfig({
     },
     {
       name: "web",
-      // CI tests the production build; locally the dev server is quicker.
+      // CI tests the standalone build the way the Docker image runs it.
+      // Locally the dev server is quicker.
       command: CI
-        ? `pnpm build && pnpm start --port ${WEB_PORT}`
-        : `pnpm dev --port ${WEB_PORT}`,
+        ? [
+            "pnpm build",
+            "cp -r .next/static .next/standalone/.next/",
+            "node .next/standalone/server.js",
+          ].join(" && ")
+        : "pnpm dev",
       url: WEB_URL,
       env: {
+        PORT: String(WEB_PORT),
+        HOSTNAME: "localhost",
         NEXT_PUBLIC_API_URL: API_URL,
         API_URL,
       },
