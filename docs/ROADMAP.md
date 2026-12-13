@@ -12,7 +12,7 @@ Work one task at a time, in order. Mark a task `[x]` when it is merged.
 - [x] OpenAPI → TS client generation script (`pnpm gen:api`)
 - [x] pre-commit with Ruff, mypy, ESLint, Prettier
 - [x] GitHub Actions: lint + tests for api and web
-- [ ] Playwright end-to-end setup in CI, starting with a Master Profile test
+- [x] Playwright end-to-end setup in CI, starting with a Master Profile test
 
 ### Master Profile
 - [x] Models + migrations: profiles, experiences, projects, education, skills, bullets

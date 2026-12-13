@@ -69,6 +69,8 @@ cd apps/api && uv run uvicorn hiremotion_api.main:app --reload  # dev server
 cd apps/web && pnpm install                                 # install web deps
 cd apps/web && pnpm dev                                     # web dev server (localhost:3000)
 cd apps/web && pnpm test                                    # frontend tests
+cd apps/web && pnpm exec playwright install chromium       # e2e browser, once per machine
+cd apps/web && pnpm test:e2e                                # e2e tests (starts api + web on 8100/3100)
 cd apps/web && pnpm lint && pnpm typecheck                  # lint + types
 cd apps/web && pnpm format                                  # format with Prettier
 cd apps/web && pnpm gen:api                                 # export OpenAPI schema + regenerate TS types
