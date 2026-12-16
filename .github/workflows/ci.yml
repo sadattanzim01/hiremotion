@@ -107,6 +107,25 @@ jobs:
             apps/web/test-results/
           retention-days: 7
 
+  # Builds the LaTeX sandbox and runs its isolation tests against it.
+  latex-sandbox:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docker/latex-sandbox
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: docker/latex-sandbox/uv.lock
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: ./run-tests.sh
+
   # The pre-commit-hooks checks, for commits made without the hooks installed.
   # The local tool hooks are skipped: the api and web jobs run those tools.
   hygiene:
@@ -116,4 +135,4 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - run: uvx pre-commit run --all-files --show-diff-on-failure
         env:
-          SKIP: ruff,ruff-format,mypy,eslint,prettier,gen-api-check
+          SKIP: ruff,ruff-format,mypy,eslint,prettier,gen-api-check,ruff-latex-sandbox,ruff-format-latex-sandbox,mypy-latex-sandbox
