@@ -47,6 +47,41 @@ test("builds a Master Profile that persists across reloads", async ({
   await skill.getByRole("button", { name: "Save" }).click();
   await expect(skill).toBeHidden();
 
+  await page.getByRole("button", { name: "Add volunteering role" }).click();
+  const volunteering = page.getByRole("form", {
+    name: "Add volunteering role",
+  });
+  await volunteering.getByLabel("Role").fill("Mentor");
+  await volunteering.getByLabel("Organization").fill("Code Club");
+  await volunteering.getByLabel("Start").fill("2021");
+  await volunteering.getByRole("button", { name: "Save" }).click();
+  await expect(volunteering).toBeHidden();
+
+  const volunteerBullet = page.getByLabel("New bullet for Mentor");
+  await volunteerBullet.fill("Taught Python to 30 students");
+  await volunteerBullet.press("Enter");
+  await expect(volunteerBullet).toHaveValue("");
+
+  await page.getByRole("button", { name: "Add certification" }).click();
+  const certification = page.getByRole("form", { name: "Add certification" });
+  await certification.getByLabel("Name").fill("AWS Solutions Architect");
+  await certification.getByLabel("Issued").fill("2024-06");
+  await certification.getByLabel("Expires").fill("2023");
+  await certification.getByRole("button", { name: "Save" }).click();
+  await expect(
+    certification.getByText("expires before it was issued"),
+  ).toBeVisible();
+  await certification.getByLabel("Expires").fill("2027-06");
+  await certification.getByRole("button", { name: "Save" }).click();
+  await expect(certification).toBeHidden();
+
+  await page.getByRole("button", { name: "Add award" }).click();
+  const award = page.getByRole("form", { name: "Add award" });
+  await award.getByLabel("Title").fill("Dean's List");
+  await award.getByLabel("Description").fill("Top 5% of the class");
+  await award.getByRole("button", { name: "Save" }).click();
+  await expect(award).toBeHidden();
+
   await page.reload();
 
   await expect(contact.getByLabel("Full name")).toHaveValue("Ada Lovelace");
@@ -66,6 +101,24 @@ test("builds a Master Profile that persists across reloads", async ({
   const skills = page.getByRole("list", { name: "Skills" });
   await expect(skills.getByText("TypeScript")).toBeVisible();
   await expect(skills.getByText("Languages")).toBeVisible();
+
+  const volunteer = page.getByRole("list", { name: "Volunteering" });
+  await expect(volunteer.getByText("Mentor", { exact: true })).toBeVisible();
+  await expect(volunteer.getByText("Code Club · 2021 – ?")).toBeVisible();
+  await expect(
+    page
+      .getByRole("list", { name: "Bullets for Mentor" })
+      .getByText("Taught Python to 30 students"),
+  ).toBeVisible();
+
+  const certifications = page.getByRole("list", { name: "Certifications" });
+  await expect(
+    certifications.getByText("AWS Solutions Architect"),
+  ).toBeVisible();
+  await expect(certifications.getByText("2024-06")).toBeVisible();
+
+  const awards = page.getByRole("list", { name: "Awards" });
+  await expect(awards.getByText("Dean's List")).toBeVisible();
 });
 
 test("deletes an item after confirmation", async ({ page }) => {
