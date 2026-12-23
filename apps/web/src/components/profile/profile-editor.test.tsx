@@ -4,7 +4,12 @@ import { describe, expect, it } from "vitest";
 
 import type { Profile } from "@/lib/profile/types";
 import { mockApi, validationError } from "@/test/api-mock";
-import { makeBullet, makeExperience, makeProfile } from "@/test/fixtures";
+import {
+  makeBullet,
+  makeExperience,
+  makeProfile,
+  makeVolunteering,
+} from "@/test/fixtures";
 import { renderWithQuery } from "@/test/render";
 
 import { ProfileEditor } from "./profile-editor";
@@ -156,6 +161,92 @@ describe("ProfileEditor", () => {
     expect(within(form).getByText("Title is required")).toBeInTheDocument();
     expect(within(form).getByText("Use YYYY or YYYY-MM")).toBeInTheDocument();
     expect(calls.some((c) => c.method === "POST")).toBe(false);
+  });
+
+  it("adds a certification and shows the API's expiry error", async () => {
+    const user = userEvent.setup();
+    const { calls } = serveProfile(makeProfile(), {
+      "POST /profiles/p-1/certifications": () =>
+        validationError("expiry_date", "expires before it was issued"),
+    });
+    renderWithQuery(<ProfileEditor />);
+
+    await user.click(
+      await screen.findByRole("button", { name: "Add certification" }),
+    );
+    const form = await screen.findByRole("form", {
+      name: "Add certification",
+    });
+    expect(
+      within(form).queryByRole("checkbox", { name: "I am currently here" }),
+    ).not.toBeInTheDocument();
+    await user.type(within(form).getByLabelText(/^Name/), "AWS SA");
+    await user.type(within(form).getByLabelText("Issued"), "2024-06");
+    await user.type(within(form).getByLabelText("Expires"), "2023");
+    await user.click(within(form).getByRole("button", { name: "Save" }));
+
+    expect(
+      await within(form).findByText("expires before it was issued"),
+    ).toBeInTheDocument();
+    expect(calls.find((c) => c.method === "POST")?.body).toEqual({
+      name: "AWS SA",
+      issuer: null,
+      issue_date: "2024-06",
+      expiry_date: "2023",
+      credential_id: null,
+      url: null,
+      tags: [],
+    });
+  });
+
+  it("adds an award with a description", async () => {
+    const user = userEvent.setup();
+    const { calls } = serveProfile(makeProfile(), {
+      "POST /profiles/p-1/awards": (body) =>
+        Response.json(body, { status: 201 }),
+    });
+    renderWithQuery(<ProfileEditor />);
+
+    await user.click(await screen.findByRole("button", { name: "Add award" }));
+    const form = await screen.findByRole("form", { name: "Add award" });
+    await user.type(within(form).getByLabelText(/^Title/), "Dean's List");
+    await user.type(within(form).getByLabelText("Description"), "Top 5%");
+    await user.click(within(form).getByRole("button", { name: "Save" }));
+
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === "POST")?.body).toEqual({
+        title: "Dean's List",
+        issuer: null,
+        date: null,
+        description: "Top 5%",
+        tags: [],
+      }),
+    );
+  });
+
+  it("adds a bullet to a volunteering role", async () => {
+    const user = userEvent.setup();
+    const profile = makeProfile({
+      volunteering: [makeVolunteering("vol-1", "Mentor")],
+    });
+    const { calls } = serveProfile(profile, {
+      "POST /volunteering/vol-1/bullets": () =>
+        Response.json(makeBullet("b-1", "Taught Python"), { status: 201 }),
+    });
+    renderWithQuery(<ProfileEditor />);
+
+    const list = await screen.findByRole("list", { name: "Volunteering" });
+    expect(within(list).getByText("Code Club · 2021 – 2022")).toBeVisible();
+    await user.type(
+      screen.getByLabelText("New bullet for Mentor"),
+      "Taught Python{Enter}",
+    );
+
+    await waitFor(() =>
+      expect(
+        calls.find((c) => c.path === "/volunteering/vol-1/bullets")?.body,
+      ).toEqual({ text: "Taught Python" }),
+    );
   });
 
   it("adds a bullet to an item with Enter", async () => {

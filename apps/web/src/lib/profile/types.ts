@@ -31,6 +31,21 @@ export interface ItemTypes {
     create: Schemas["SkillCreate"];
     update: Schemas["SkillUpdate"];
   };
+  certifications: {
+    read: Schemas["CertificationRead"];
+    create: Schemas["CertificationCreate"];
+    update: Schemas["CertificationUpdate"];
+  };
+  awards: {
+    read: Schemas["AwardRead"];
+    create: Schemas["AwardCreate"];
+    update: Schemas["AwardUpdate"];
+  };
+  volunteering: {
+    read: Schemas["VolunteeringRead"];
+    create: Schemas["VolunteeringCreate"];
+    update: Schemas["VolunteeringUpdate"];
+  };
 }
 
 export type ItemKind = keyof ItemTypes;
