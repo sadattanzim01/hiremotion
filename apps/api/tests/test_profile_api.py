@@ -3,6 +3,7 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine, event
 
 Json = dict[str, Any]
 
@@ -12,10 +13,18 @@ ITEMS = [
     ("projects", {"name": "Engine"}, "name", True),
     ("education", {"institution": "Uni"}, "institution", True),
     ("skills", {"name": "Python"}, "name", False),
+    ("certifications", {"name": "AWS Solutions Architect"}, "name", False),
+    ("awards", {"title": "Dean's List"}, "title", False),
+    ("volunteering", {"organization": "Code Club", "role": "Mentor"}, "organization", True),
 ]
 CREATE = {path: body for path, body, _, _ in ITEMS}
 # The dated item types are also the ones that hold bullets.
-BULLET_FK = {"experiences": "experience_id", "projects": "project_id", "education": "education_id"}
+BULLET_FK = {
+    "experiences": "experience_id",
+    "projects": "project_id",
+    "education": "education_id",
+    "volunteering": "volunteering_id",
+}
 
 
 def ok(response: Any, code: int = 200) -> Any:
@@ -158,13 +167,48 @@ def test_profile_tree_is_nested_and_ordered(api_client: TestClient) -> None:
     ok(api_client.put(f"/profiles/{profile_id}/experiences/order", json=order))
     make_bullet(api_client, "experiences", earlier["id"], "b", position=1)
     make_bullet(api_client, "experiences", earlier["id"], "a", position=0)
-    for path in ("projects", "education", "skills"):
+    others = [path for path, *_ in ITEMS if path != "experiences"]
+    for path in others:
         make_item(api_client, profile_id, path)
 
     tree = ok(api_client.get(f"/profiles/{profile_id}"))
     assert [e["company"] for e in tree["experiences"]] == ["Earlier", "Later"]
     assert [b["text"] for b in tree["experiences"][0]["bullets"]] == ["a", "b"]
-    assert [len(tree[path]) for path in ("projects", "education", "skills")] == [1, 1, 1]
+    assert [len(tree[path]) for path in others] == [1] * len(others)
+
+
+def fill_profile(client: TestClient, profile_id: str) -> None:
+    for path, *_ in ITEMS:
+        item = make_item(client, profile_id, path)
+        if path in BULLET_FK:
+            make_bullet(client, path, item["id"], "x")
+
+
+def count_queries(client: TestClient, url: str) -> int:
+    engine: Engine = client.app.state.engine  # type: ignore[attr-defined]
+    statements: list[str] = []
+
+    def record(*args: Any) -> None:
+        statements.append(args[2])
+
+    event.listen(engine, "before_cursor_execute", record)
+    try:
+        ok(client.get(url))
+    finally:
+        event.remove(engine, "before_cursor_execute", record)
+    return len(statements)
+
+
+@pytest.mark.parametrize("url", ["/profiles/{id}", "/profiles/{id}/experiences"])
+def test_reads_do_not_grow_with_item_count(api_client: TestClient, url: str) -> None:
+    profile_id = make_profile(api_client)["id"]
+    fill_profile(api_client, profile_id)
+    url = url.format(id=profile_id)
+    few = count_queries(api_client, url)
+
+    for _ in range(3):
+        fill_profile(api_client, profile_id)
+    assert count_queries(api_client, url) == few
 
 
 def test_deleting_a_profile_cascades(api_client: TestClient) -> None:
@@ -199,6 +243,35 @@ def test_current_item_has_no_end_date(api_client: TestClient, path: str) -> None
     assert current["end_date"] is None
 
 
+@pytest.mark.parametrize(
+    ("issue", "expiry", "valid"),
+    [
+        ("2024-06", "2027-06", True),
+        ("2024-06", "2024-06", True),
+        ("2024-06", "2024", True),
+        ("2024", "2024-01", True),
+        ("2024-06", "2024-05", False),
+        ("2024", "2023-12", False),
+    ],
+)
+def test_certification_cannot_expire_before_issue(
+    api_client: TestClient, issue: str, expiry: str, valid: bool
+) -> None:
+    profile_id = make_profile(api_client)["id"]
+    body = {"name": "AWS", "issue_date": issue, "expiry_date": expiry}
+    response = api_client.post(f"/profiles/{profile_id}/certifications", json=body)
+    assert response.status_code == (201 if valid else 422), response.text
+    if not valid:
+        assert response.json()["detail"][0]["loc"] == ["body", "expiry_date"]
+
+
+def test_certification_expiry_is_checked_on_patch(api_client: TestClient) -> None:
+    profile_id = make_profile(api_client)["id"]
+    cert = make_item(api_client, profile_id, "certifications", issue_date="2024-06")
+    response = api_client.patch(f"/certifications/{cert['id']}", json={"expiry_date": "2023"})
+    assert response.status_code == 422
+
+
 @pytest.mark.parametrize("date", ["24", "2024-13", "2024-06-01", "June 2024"])
 def test_partial_dates_are_validated(api_client: TestClient, date: str) -> None:
     profile_id = make_profile(api_client)["id"]
@@ -220,6 +293,9 @@ def test_partial_dates_are_validated(api_client: TestClient, date: str) -> None:
         ("put", "/profiles/{id}/projects/order", {"ids": []}),
         ("patch", "/education/{id}", {}),
         ("delete", "/skills/{id}", None),
+        ("patch", "/certifications/{id}", {}),
+        ("delete", "/awards/{id}", None),
+        ("post", "/volunteering/{id}/bullets", {"text": "x"}),
         ("post", "/projects/{id}/bullets", {"text": "x"}),
         ("put", "/education/{id}/bullets/order", {"ids": []}),
         ("patch", "/bullets/{id}", {}),
