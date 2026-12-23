@@ -1,4 +1,24 @@
 # Import every table model here so Alembic autogenerate sees it.
-from hiremotion_api.models.profile import Bullet, Education, Experience, Profile, Project, Skill
+from hiremotion_api.models.profile import (
+    Award,
+    Bullet,
+    Certification,
+    Education,
+    Experience,
+    Profile,
+    Project,
+    Skill,
+    Volunteering,
+)
 
-__all__ = ["Bullet", "Education", "Experience", "Profile", "Project", "Skill"]
+__all__ = [
+    "Award",
+    "Bullet",
+    "Certification",
+    "Education",
+    "Experience",
+    "Profile",
+    "Project",
+    "Skill",
+    "Volunteering",
+]

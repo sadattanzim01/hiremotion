@@ -411,6 +411,44 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AwardRead */
+        AwardRead: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Date */
+            date?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Issuer */
+            issuer?: string | null;
+            /**
+             * Position
+             * @default 0
+             */
+            position?: number;
+            /**
+             * Profile Id
+             * Format: uuid
+             */
+            profile_id: string;
+            /** Tags */
+            tags?: string[];
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** BulletCreate */
         BulletCreate: {
             /**
@@ -455,6 +493,8 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Volunteering Id */
+            volunteering_id: string | null;
         };
         /** BulletUpdate */
         BulletUpdate: {
@@ -462,6 +502,48 @@ export interface components {
             tags?: string[];
             /** Text */
             text?: string;
+        };
+        /** CertificationRead */
+        CertificationRead: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Credential Id */
+            credential_id?: string | null;
+            /** Expiry Date */
+            expiry_date?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Issue Date */
+            issue_date?: string | null;
+            /** Issuer */
+            issuer?: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Position
+             * @default 0
+             */
+            position?: number;
+            /**
+             * Profile Id
+             * Format: uuid
+             */
+            profile_id: string;
+            /** Tags */
+            tags?: string[];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Url */
+            url?: string | null;
         };
         /** EducationCreate */
         EducationCreate: {
@@ -702,6 +784,10 @@ export interface components {
         };
         /** ProfileRead */
         ProfileRead: {
+            /** Awards */
+            awards: components["schemas"]["AwardRead"][];
+            /** Certifications */
+            certifications: components["schemas"]["CertificationRead"][];
             /**
              * Created At
              * Format: date-time
@@ -739,6 +825,8 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            /** Volunteering */
+            volunteering: components["schemas"]["VolunteeringRead"][];
         };
         /** ProfileSummary */
         ProfileSummary: {
@@ -947,6 +1035,53 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VolunteeringRead */
+        VolunteeringRead: {
+            /** Bullets */
+            bullets: components["schemas"]["BulletRead"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Is Current
+             * @default false
+             */
+            is_current?: boolean;
+            /** Location */
+            location?: string | null;
+            /** Organization */
+            organization: string;
+            /**
+             * Position
+             * @default 0
+             */
+            position?: number;
+            /**
+             * Profile Id
+             * Format: uuid
+             */
+            profile_id: string;
+            /** Role */
+            role: string;
+            /** Start Date */
+            start_date?: string | null;
+            /** Tags */
+            tags?: string[];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
     };
     responses: never;
