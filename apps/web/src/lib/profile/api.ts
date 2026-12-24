@@ -12,11 +12,12 @@ import type {
   ProfileUpdate,
 } from "./types";
 
+// parentId is the profile, or for custom items their section.
 export interface ItemApi<K extends ItemKind> {
-  create(profileId: string, body: ItemTypes[K]["create"]): Promise<unknown>;
+  create(parentId: string, body: ItemTypes[K]["create"]): Promise<unknown>;
   update(id: string, body: ItemTypes[K]["update"]): Promise<unknown>;
   remove(id: string): Promise<unknown>;
-  reorder(profileId: string, ids: string[]): Promise<unknown>;
+  reorder(parentId: string, ids: string[]): Promise<unknown>;
 }
 
 // One entry per kind: openapi-fetch needs literal paths to type each call.

@@ -49,6 +49,8 @@ export interface ItemTypes {
 }
 
 export type ItemKind = keyof ItemTypes;
+// Item kinds held directly by the profile.
+export type ProfileItemKind = Extract<ItemKind, keyof Profile>;
 export type Item<K extends ItemKind = ItemKind> = ItemTypes[K]["read"];
 
 // Item kinds whose items carry bullets.

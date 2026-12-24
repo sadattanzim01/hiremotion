@@ -7,32 +7,26 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { bulletApi, removeBullet, updateBullet } from "@/lib/profile/api";
-import {
-  bulletsLens,
-  useProfileMutation,
-  useReorder,
-} from "@/lib/profile/hooks";
-import type {
-  Bullet,
-  BulletCreate,
-  BulletKind,
-  BulletUpdate,
-} from "@/lib/profile/types";
+import { removeBullet, updateBullet, type BulletApi } from "@/lib/profile/api";
+import { useProfileMutation, useReorder, type Lens } from "@/lib/profile/hooks";
+import type { Bullet, BulletCreate, BulletUpdate } from "@/lib/profile/types";
 
 import { ConfirmDelete } from "./confirm-delete";
 import { DragHandle, SortableList, type HandleProps } from "./sortable-list";
 import { TagInput } from "./tag-input";
 
 export function BulletList({
-  kind,
+  api,
+  lens,
   itemId,
   itemTitle,
   bullets,
   profileId,
   tagSuggestions,
 }: {
-  kind: BulletKind;
+  api: BulletApi;
+  // Where these bullets sit in the cached profile, for optimistic reorder.
+  lens: Lens<Bullet>;
   itemId: string;
   itemTitle: string;
   bullets: Bullet[];
@@ -41,10 +35,10 @@ export function BulletList({
 }) {
   const [draft, setDraft] = useState("");
   const create = useProfileMutation(profileId, (body: BulletCreate) =>
-    bulletApi[kind].create(itemId, body),
+    api.create(itemId, body),
   );
-  const reorder = useReorder(profileId, bulletsLens(kind, itemId), (ids) =>
-    bulletApi[kind].reorder(itemId, ids),
+  const reorder = useReorder(profileId, lens, (ids) =>
+    api.reorder(itemId, ids),
   );
 
   function add() {

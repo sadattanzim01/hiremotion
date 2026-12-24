@@ -6,9 +6,9 @@ import { describe, expect, it } from "vitest";
 import { createQueryClient } from "@/components/query-provider";
 import { itemApi } from "@/lib/profile/api";
 import { mockApi } from "@/test/api-mock";
-import { makeExperience, makeProfile } from "@/test/fixtures";
+import { makeBullet, makeExperience, makeProfile } from "@/test/fixtures";
 
-import { itemsLens, profileQuery, useReorder } from "./hooks";
+import { bulletsLens, itemsLens, profileQuery, useReorder } from "./hooks";
 import type { Profile } from "./types";
 
 const profile = makeProfile({
@@ -68,5 +68,32 @@ describe("useReorder", () => {
 
     await waitFor(() => expect(hook.result.current.isError).toBe(true));
     expect(titles()).toEqual(["A", "B"]);
+  });
+});
+
+describe("bulletsLens", () => {
+  const withBullets = makeProfile({
+    experiences: [
+      makeExperience("a", "A", [makeBullet("x", "X"), makeBullet("y", "Y")]),
+      makeExperience("b", "B"),
+    ],
+  });
+  const lens = bulletsLens(itemsLens("experiences"), "a");
+
+  it("reads the bullets of one item", () => {
+    expect(lens.get(withBullets).map((b) => b.id)).toEqual(["x", "y"]);
+    expect(
+      bulletsLens(itemsLens("experiences"), "missing").get(withBullets),
+    ).toEqual([]);
+  });
+
+  it("replaces them without touching the other items", () => {
+    const next = lens.set(withBullets, [...lens.get(withBullets)].reverse());
+    expect(next.experiences[0]?.bullets.map((b) => b.id)).toEqual(["y", "x"]);
+    expect(next.experiences[1]).toBe(withBullets.experiences[1]);
+    expect(withBullets.experiences[0]?.bullets.map((b) => b.id)).toEqual([
+      "x",
+      "y",
+    ]);
   });
 });
