@@ -16,6 +16,7 @@ export function makeBullet(id: string, text: string, itemId = "exp-1"): Bullet {
     project_id: null,
     education_id: null,
     volunteering_id: null,
+    custom_item_id: null,
   };
 }
 
@@ -79,6 +80,7 @@ export function makeProfile(overrides: Partial<Profile> = {}): Profile {
     certifications: [],
     awards: [],
     volunteering: [],
+    custom_sections: [],
     ...overrides,
   };
 }

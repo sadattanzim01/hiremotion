@@ -692,6 +692,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Custom Item Id */
+            custom_item_id: string | null;
             /** Education Id */
             education_id: string | null;
             /** Experience Id */
@@ -807,6 +809,87 @@ export interface components {
             tags?: string[];
             /** Url */
             url?: string | null;
+        };
+        /** CustomItemRead */
+        CustomItemRead: {
+            /** Bullets */
+            bullets: components["schemas"]["BulletRead"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Is Current
+             * @default false
+             */
+            is_current?: boolean;
+            /** Location */
+            location?: string | null;
+            /**
+             * Position
+             * @default 0
+             */
+            position?: number;
+            /**
+             * Section Id
+             * Format: uuid
+             */
+            section_id: string;
+            /** Start Date */
+            start_date?: string | null;
+            /** Subtitle */
+            subtitle?: string | null;
+            /** Tags */
+            tags?: string[];
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Url */
+            url?: string | null;
+        };
+        /** CustomSectionRead */
+        CustomSectionRead: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: components["schemas"]["CustomItemRead"][];
+            /**
+             * Position
+             * @default 0
+             */
+            position?: number;
+            /**
+             * Profile Id
+             * Format: uuid
+             */
+            profile_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** EducationCreate */
         EducationCreate: {
@@ -1056,6 +1139,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Custom Sections */
+            custom_sections: components["schemas"]["CustomSectionRead"][];
             /** Education */
             education: components["schemas"]["EducationRead"][];
             /** Email */

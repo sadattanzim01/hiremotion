@@ -226,6 +226,18 @@
             "title": "Created At",
             "type": "string"
           },
+          "custom_item_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custom Item Id"
+          },
           "education_id": {
             "anyOf": [
               {
@@ -309,7 +321,8 @@
           "experience_id",
           "project_id",
           "education_id",
-          "volunteering_id"
+          "volunteering_id",
+          "custom_item_id"
         ],
         "title": "BulletRead",
         "type": "object"
@@ -591,6 +604,175 @@
           }
         },
         "title": "CertificationUpdate",
+        "type": "object"
+      },
+      "CustomItemRead": {
+        "properties": {
+          "bullets": {
+            "items": {
+              "$ref": "#/components/schemas/BulletRead"
+            },
+            "title": "Bullets",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}(-(0[1-9]|1[0-2]))?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_current": {
+            "default": false,
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "position": {
+            "default": 0,
+            "title": "Position",
+            "type": "integer"
+          },
+          "section_id": {
+            "format": "uuid",
+            "title": "Section Id",
+            "type": "string"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{4}(-(0[1-9]|1[0-2]))?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtitle"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "title",
+          "section_id",
+          "bullets"
+        ],
+        "title": "CustomItemRead",
+        "type": "object"
+      },
+      "CustomSectionRead": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CustomItemRead"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "position": {
+            "default": 0,
+            "title": "Position",
+            "type": "integer"
+          },
+          "profile_id": {
+            "format": "uuid",
+            "title": "Profile Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "title",
+          "profile_id",
+          "items"
+        ],
+        "title": "CustomSectionRead",
         "type": "object"
       },
       "EducationCreate": {
@@ -1306,6 +1488,13 @@
             "title": "Created At",
             "type": "string"
           },
+          "custom_sections": {
+            "items": {
+              "$ref": "#/components/schemas/CustomSectionRead"
+            },
+            "title": "Custom Sections",
+            "type": "array"
+          },
           "education": {
             "items": {
               "$ref": "#/components/schemas/EducationRead"
@@ -1429,7 +1618,8 @@
           "skills",
           "certifications",
           "awards",
-          "volunteering"
+          "volunteering",
+          "custom_sections"
         ],
         "title": "ProfileRead",
         "type": "object"

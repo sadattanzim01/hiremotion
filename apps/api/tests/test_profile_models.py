@@ -11,6 +11,8 @@ from hiremotion_api.models import (
     Award,
     Bullet,
     Certification,
+    CustomItem,
+    CustomSection,
     Education,
     Experience,
     Profile,
@@ -106,6 +108,13 @@ def test_deleting_a_profile_deletes_everything_under_it(engine: Engine) -> None:
                 Bullet(volunteering_id=volunteering.id, text="d"),
             ]
         )
+        section = CustomSection(profile_id=profile.id, title="Publications")
+        session.add(section)
+        session.flush()
+        custom_item = CustomItem(section_id=section.id, title="Paper")
+        session.add(custom_item)
+        session.flush()
+        session.add(Bullet(custom_item_id=custom_item.id, text="e"))
         session.commit()
         profile_id = profile.id
 
@@ -122,6 +131,8 @@ def test_deleting_a_profile_deletes_everything_under_it(engine: Engine) -> None:
             Certification,
             Award,
             Volunteering,
+            CustomSection,
+            CustomItem,
             Bullet,
         ):
             assert session.exec(select(model)).all() == []
@@ -144,7 +155,10 @@ def test_deleting_an_item_deletes_its_bullets(engine: Engine) -> None:
         assert [b.text for b in session.exec(select(Bullet)).all()] == ["kept"]
 
 
-@pytest.mark.parametrize("parents", [(), ("experience", "project"), ("experience", "volunteering")])
+@pytest.mark.parametrize(
+    "parents",
+    [(), ("experience", "project"), ("experience", "volunteering"), ("project", "custom_item")],
+)
 def test_bullet_needs_exactly_one_parent(engine: Engine, parents: tuple[str, ...]) -> None:
     with Session(engine) as session:
         profile = make_profile()
@@ -153,9 +167,18 @@ def test_bullet_needs_exactly_one_parent(engine: Engine, parents: tuple[str, ...
         experience = add_experience(session, profile)
         project = Project(profile_id=profile.id, name="Engine")
         volunteering = Volunteering(profile_id=profile.id, organization="Club", role="Tutor")
-        session.add_all([project, volunteering])
+        section = CustomSection(profile_id=profile.id, title="Publications")
+        session.add_all([project, volunteering, section])
         session.flush()
-        ids = {"experience": experience.id, "project": project.id, "volunteering": volunteering.id}
+        custom_item = CustomItem(section_id=section.id, title="Paper")
+        session.add(custom_item)
+        session.flush()
+        ids = {
+            "experience": experience.id,
+            "project": project.id,
+            "volunteering": volunteering.id,
+            "custom_item": custom_item.id,
+        }
 
         bullet = Bullet(text="orphan")
         for parent in parents:
@@ -163,6 +186,26 @@ def test_bullet_needs_exactly_one_parent(engine: Engine, parents: tuple[str, ...
         session.add(bullet)
         with pytest.raises(IntegrityError, match="one_parent"):
             session.flush()
+
+
+def test_deleting_a_custom_section_deletes_its_items_and_bullets(engine: Engine) -> None:
+    with Session(engine) as session:
+        profile = make_profile()
+        session.add(profile)
+        session.flush()
+        kept, dropped = (CustomSection(profile_id=profile.id, title=t) for t in ("Kept", "Gone"))
+        session.add_all([kept, dropped])
+        session.flush()
+        items = [CustomItem(section_id=s.id, title=s.title) for s in (kept, dropped)]
+        session.add_all(items)
+        session.flush()
+        session.add_all([Bullet(custom_item_id=i.id, text=i.title) for i in items])
+        session.commit()
+
+        session.delete(dropped)
+        session.commit()
+        assert [i.title for i in session.exec(select(CustomItem)).all()] == ["Kept"]
+        assert [b.text for b in session.exec(select(Bullet)).all()] == ["Kept"]
 
 
 def test_bullet_parent_must_exist(engine: Engine) -> None:
