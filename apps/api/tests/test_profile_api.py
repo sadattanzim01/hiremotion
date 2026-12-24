@@ -48,6 +48,18 @@ def make_bullet(client: TestClient, path: str, item_id: str, text: str, **fields
     return result
 
 
+def make_section(client: TestClient, profile_id: str, title: str = "Publications") -> Json:
+    url = f"/profiles/{profile_id}/custom-sections"
+    result: Json = ok(client.post(url, json={"title": title}), 201)
+    return result
+
+
+def make_custom_item(client: TestClient, section_id: str, **fields: Any) -> Json:
+    body = {"title": "Paper", **fields}
+    result: Json = ok(client.post(f"/custom-sections/{section_id}/items", json=body), 201)
+    return result
+
+
 def test_profile_crud(api_client: TestClient) -> None:
     links = [{"label": "GitHub", "url": "https://github.com/ada"}]
     profile = make_profile(api_client, headline="Engineer", links=links)
@@ -182,6 +194,10 @@ def fill_profile(client: TestClient, profile_id: str) -> None:
         item = make_item(client, profile_id, path)
         if path in BULLET_FK:
             make_bullet(client, path, item["id"], "x")
+    section = make_section(client, profile_id)
+    for _ in range(2):
+        item = make_custom_item(client, section["id"])
+        make_bullet(client, "custom-items", item["id"], "x")
 
 
 def count_queries(client: TestClient, url: str) -> int:
@@ -199,7 +215,9 @@ def count_queries(client: TestClient, url: str) -> int:
     return len(statements)
 
 
-@pytest.mark.parametrize("url", ["/profiles/{id}", "/profiles/{id}/experiences"])
+@pytest.mark.parametrize(
+    "url", ["/profiles/{id}", "/profiles/{id}/experiences", "/profiles/{id}/custom-sections"]
+)
 def test_reads_do_not_grow_with_item_count(api_client: TestClient, url: str) -> None:
     profile_id = make_profile(api_client)["id"]
     fill_profile(api_client, profile_id)
@@ -241,6 +259,97 @@ def test_current_item_has_no_end_date(api_client: TestClient, path: str) -> None
     )
     assert current["is_current"] is True
     assert current["end_date"] is None
+
+
+def test_custom_section_crud(api_client: TestClient) -> None:
+    profile_id = make_profile(api_client)["id"]
+    section = make_section(api_client, profile_id)
+    assert section["profile_id"] == profile_id
+    assert section["items"] == []
+
+    url = f"/custom-sections/{section['id']}"
+    renamed = ok(api_client.patch(url, json={"title": "Talks"}))
+    assert renamed["title"] == "Talks"
+    assert api_client.patch(url, json={"title": None}).status_code == 422
+
+    listed = ok(api_client.get(f"/profiles/{profile_id}/custom-sections"))
+    assert [s["title"] for s in listed] == ["Talks"]
+
+    ok(api_client.delete(url), 204)
+    assert ok(api_client.get(f"/profiles/{profile_id}/custom-sections")) == []
+
+
+def test_custom_sections_reorder(api_client: TestClient) -> None:
+    profile_id = make_profile(api_client)["id"]
+    a, b = (make_section(api_client, profile_id, t)["id"] for t in ("A", "B"))
+    url = f"/profiles/{profile_id}/custom-sections/order"
+    reordered = ok(api_client.put(url, json={"ids": [b, a]}))
+    assert [s["title"] for s in reordered] == ["B", "A"]
+    tree = ok(api_client.get(f"/profiles/{profile_id}"))
+    assert [s["title"] for s in tree["custom_sections"]] == ["B", "A"]
+
+
+def test_custom_item_crud_order_and_bullets(api_client: TestClient) -> None:
+    profile_id = make_profile(api_client)["id"]
+    section_id = make_section(api_client, profile_id)["id"]
+    first = make_custom_item(api_client, section_id, subtitle="Journal", tags=["research"])
+    second = make_custom_item(api_client, section_id, title="Second")
+    assert first["section_id"] == section_id
+    assert [first["position"], second["position"]] == [0, 1]
+    assert first["tags"] == ["research"]
+
+    updated = ok(api_client.patch(f"/custom-items/{first['id']}", json={"subtitle": None}))
+    assert updated["subtitle"] is None
+    assert updated["title"] == "Paper"
+
+    order = {"ids": [second["id"], first["id"]]}
+    reordered = ok(api_client.put(f"/custom-sections/{section_id}/items/order", json=order))
+    assert [i["title"] for i in reordered] == ["Second", "Paper"]
+
+    one, two = (make_bullet(api_client, "custom-items", first["id"], t) for t in ("one", "two"))
+    assert one["custom_item_id"] == first["id"]
+    bullet_order = {"ids": [two["id"], one["id"]]}
+    ok(api_client.put(f"/custom-items/{first['id']}/bullets/order", json=bullet_order))
+
+    tree = ok(api_client.get(f"/profiles/{profile_id}"))
+    items = tree["custom_sections"][0]["items"]
+    assert [i["title"] for i in items] == ["Second", "Paper"]
+    assert [b["text"] for b in items[1]["bullets"]] == ["two", "one"]
+
+    ok(api_client.delete(f"/custom-items/{second['id']}"), 204)
+    listed = ok(api_client.get(f"/custom-sections/{section_id}/items"))
+    assert [i["id"] for i in listed] == [first["id"]]
+
+
+def test_custom_items_reorder_only_within_their_section(api_client: TestClient) -> None:
+    profile_id = make_profile(api_client)["id"]
+    here, there = (make_section(api_client, profile_id, t)["id"] for t in ("Here", "There"))
+    mine = make_custom_item(api_client, here)["id"]
+    other = make_custom_item(api_client, there)["id"]
+    response = api_client.put(f"/custom-sections/{here}/items/order", json={"ids": [mine, other]})
+    assert response.status_code == 422
+
+
+def test_deleting_a_custom_section_cascades(api_client: TestClient) -> None:
+    profile_id = make_profile(api_client)["id"]
+    section_id = make_section(api_client, profile_id)["id"]
+    item_id = make_custom_item(api_client, section_id)["id"]
+    bullet_id = make_bullet(api_client, "custom-items", item_id, "x")["id"]
+
+    ok(api_client.delete(f"/custom-sections/{section_id}"), 204)
+    assert api_client.patch(f"/custom-items/{item_id}", json={}).status_code == 404
+    assert api_client.patch(f"/bullets/{bullet_id}", json={}).status_code == 404
+
+
+def test_custom_item_current_has_no_end_date(api_client: TestClient) -> None:
+    profile_id = make_profile(api_client)["id"]
+    section_id = make_section(api_client, profile_id)["id"]
+    response = api_client.post(
+        f"/custom-sections/{section_id}/items",
+        json={"title": "Talk", "end_date": "2025", "is_current": True},
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "end_date"]
 
 
 @pytest.mark.parametrize(
@@ -296,6 +405,16 @@ def test_partial_dates_are_validated(api_client: TestClient, date: str) -> None:
         ("patch", "/certifications/{id}", {}),
         ("delete", "/awards/{id}", None),
         ("post", "/volunteering/{id}/bullets", {"text": "x"}),
+        ("post", "/profiles/{id}/custom-sections", {"title": "Talks"}),
+        ("patch", "/custom-sections/{id}", {}),
+        ("delete", "/custom-sections/{id}", None),
+        ("get", "/custom-sections/{id}/items", None),
+        ("post", "/custom-sections/{id}/items", {"title": "x"}),
+        ("put", "/custom-sections/{id}/items/order", {"ids": []}),
+        ("patch", "/custom-items/{id}", {}),
+        ("delete", "/custom-items/{id}", None),
+        ("post", "/custom-items/{id}/bullets", {"text": "x"}),
+        ("put", "/custom-items/{id}/bullets/order", {"ids": []}),
         ("post", "/projects/{id}/bullets", {"text": "x"}),
         ("put", "/education/{id}/bullets/order", {"ids": []}),
         ("patch", "/bullets/{id}", {}),

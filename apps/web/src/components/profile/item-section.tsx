@@ -1,7 +1,7 @@
 "use client";
 
 import { PencilIcon, PlusIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,9 +20,21 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { AnySection } from "@/config/profile-sections";
-import { itemApi, type ItemApi } from "@/lib/profile/api";
-import { itemsLens, useProfileMutation, useReorder } from "@/lib/profile/hooks";
-import type { BulletKind, Item, ItemKind, Profile } from "@/lib/profile/types";
+import { bulletApi, itemApi, type ItemApi } from "@/lib/profile/api";
+import {
+  bulletsLens,
+  itemsLens,
+  useProfileMutation,
+  useReorder,
+  type Lens,
+} from "@/lib/profile/hooks";
+import type {
+  BulletKind,
+  Item,
+  ItemKind,
+  Profile,
+  ProfileItemKind,
+} from "@/lib/profile/types";
 
 import { BulletList } from "./bullet-list";
 import { ConfirmDelete } from "./confirm-delete";
@@ -31,24 +43,43 @@ import { DragHandle, SortableList } from "./sortable-list";
 
 type Editing = { mode: "add" } | { mode: "edit"; item: Item } | null;
 
+// The record that holds a section's items, and where they sit in the profile.
+export interface ItemParent {
+  id: string;
+  lens: Lens<Item>;
+}
+
 export function ItemSection({
   section,
   profile,
   tagSuggestions,
+  parent = {
+    id: profile.id,
+    lens: itemsLens(section.kind as ProfileItemKind),
+  },
+  title = section.title,
+  leading,
+  actions,
 }: {
   section: AnySection;
   profile: Profile;
   tagSuggestions: string[];
+  // Defaults to the profile; custom items belong to their section.
+  parent?: ItemParent;
+  title?: string;
+  // Header extras: a drag handle before the title, buttons before "Add".
+  leading?: ReactNode;
+  actions?: ReactNode;
 }) {
   const [editing, setEditing] = useState<Editing>(null);
   // Bodies come from config-driven forms; the server validates their shape.
   const ops = itemApi[section.kind] as ItemApi<ItemKind>;
   type CreateBody = Parameters<typeof ops.create>[1];
   type UpdateBody = Parameters<typeof ops.update>[1];
-  const items = profile[section.kind] as Item[];
+  const items = parent.lens.get(profile);
 
   const create = useProfileMutation(profile.id, (body: ItemBody) =>
-    ops.create(profile.id, body as unknown as CreateBody),
+    ops.create(parent.id, body as unknown as CreateBody),
   );
   const update = useProfileMutation(
     profile.id,
@@ -56,8 +87,8 @@ export function ItemSection({
       ops.update(id, body as unknown as UpdateBody),
   );
   const remove = useProfileMutation(profile.id, (id: string) => ops.remove(id));
-  const reorder = useReorder(profile.id, itemsLens(section.kind), (ids) =>
-    ops.reorder(profile.id, ids),
+  const reorder = useReorder(profile.id, parent.lens, (ids) =>
+    ops.reorder(parent.id, ids),
   );
 
   async function save(body: ItemBody) {
@@ -69,16 +100,20 @@ export function ItemSection({
     setEditing(null);
   }
 
-  const headingId = `section-${section.kind}`;
+  const headingId = `section-${parent.id === profile.id ? section.kind : parent.id}`;
 
   return (
-    <Card>
+    <Card role="region" aria-labelledby={headingId}>
       <CardHeader>
-        <CardTitle>
-          <h3 id={headingId}>{section.title}</h3>
+        <CardTitle className="flex items-center gap-2">
+          {leading}
+          <h3 id={headingId}>{title}</h3>
         </CardTitle>
-        <CardDescription>{section.description}</CardDescription>
-        <CardAction>
+        {section.description && (
+          <CardDescription>{section.description}</CardDescription>
+        )}
+        <CardAction className="flex items-center gap-1">
+          {actions}
           <Button
             variant="outline"
             size="sm"
@@ -91,9 +126,7 @@ export function ItemSection({
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
-          <p className="text-muted-foreground">
-            No {section.title.toLowerCase()} yet.
-          </p>
+          <p className="text-muted-foreground">No {title.toLowerCase()} yet.</p>
         ) : (
           <SortableList
             items={items}
@@ -128,7 +161,8 @@ export function ItemSection({
                   </div>
                   {section.hasBullets && "bullets" in item && (
                     <BulletList
-                      kind={section.kind as BulletKind}
+                      api={bulletApi[section.kind as BulletKind]}
+                      lens={bulletsLens(parent.lens, item.id)}
                       itemId={item.id}
                       itemTitle={title}
                       bullets={item.bullets}

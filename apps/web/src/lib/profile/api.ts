@@ -6,17 +6,20 @@ import type {
   BulletCreate,
   BulletKind,
   BulletUpdate,
+  CustomSectionCreate,
+  CustomSectionUpdate,
   ItemKind,
   ItemTypes,
   ProfileCreate,
   ProfileUpdate,
 } from "./types";
 
+// parentId is the profile, or for custom items their section.
 export interface ItemApi<K extends ItemKind> {
-  create(profileId: string, body: ItemTypes[K]["create"]): Promise<unknown>;
+  create(parentId: string, body: ItemTypes[K]["create"]): Promise<unknown>;
   update(id: string, body: ItemTypes[K]["update"]): Promise<unknown>;
   remove(id: string): Promise<unknown>;
-  reorder(profileId: string, ids: string[]): Promise<unknown>;
+  reorder(parentId: string, ids: string[]): Promise<unknown>;
 }
 
 // One entry per kind: openapi-fetch needs literal paths to type each call.
@@ -214,6 +217,65 @@ export const itemApi: { [K in ItemKind]: ItemApi<K> } = {
         }),
       ),
   },
+  custom_items: {
+    create: (section_id, body) =>
+      unwrap(
+        api.POST("/custom-sections/{section_id}/items", {
+          params: { path: { section_id } },
+          body,
+        }),
+      ),
+    update: (item_id, body) =>
+      unwrap(
+        api.PATCH("/custom-items/{item_id}", {
+          params: { path: { item_id } },
+          body,
+        }),
+      ),
+    remove: (item_id) =>
+      unwrap(
+        api.DELETE("/custom-items/{item_id}", {
+          params: { path: { item_id } },
+        }),
+      ),
+    reorder: (section_id, ids) =>
+      unwrap(
+        api.PUT("/custom-sections/{section_id}/items/order", {
+          params: { path: { section_id } },
+          body: { ids },
+        }),
+      ),
+  },
+};
+
+export const customSectionApi = {
+  create: (profile_id: string, body: CustomSectionCreate) =>
+    unwrap(
+      api.POST("/profiles/{profile_id}/custom-sections", {
+        params: { path: { profile_id } },
+        body,
+      }),
+    ),
+  update: (item_id: string, body: CustomSectionUpdate) =>
+    unwrap(
+      api.PATCH("/custom-sections/{item_id}", {
+        params: { path: { item_id } },
+        body,
+      }),
+    ),
+  remove: (item_id: string) =>
+    unwrap(
+      api.DELETE("/custom-sections/{item_id}", {
+        params: { path: { item_id } },
+      }),
+    ),
+  reorder: (profile_id: string, ids: string[]) =>
+    unwrap(
+      api.PUT("/profiles/{profile_id}/custom-sections/order", {
+        params: { path: { profile_id } },
+        body: { ids },
+      }),
+    ),
 };
 
 export interface BulletApi {
@@ -281,6 +343,22 @@ export const bulletApi: { [K in BulletKind]: BulletApi } = {
     reorder: (item_id, ids) =>
       unwrap(
         api.PUT("/volunteering/{item_id}/bullets/order", {
+          params: { path: { item_id } },
+          body: { ids },
+        }),
+      ),
+  },
+  custom_items: {
+    create: (item_id, body) =>
+      unwrap(
+        api.POST("/custom-items/{item_id}/bullets", {
+          params: { path: { item_id } },
+          body,
+        }),
+      ),
+    reorder: (item_id, ids) =>
+      unwrap(
+        api.PUT("/custom-items/{item_id}/bullets/order", {
           params: { path: { item_id } },
           body: { ids },
         }),

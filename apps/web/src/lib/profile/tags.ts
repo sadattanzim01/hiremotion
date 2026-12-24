@@ -12,6 +12,7 @@ export function allTags(profile: Profile): string[] {
     ...profile.certifications,
     ...profile.awards,
     ...profile.volunteering,
+    ...profile.custom_sections.flatMap((section) => section.items),
   ]) {
     add(item.tags);
     if ("bullets" in item) item.bullets.forEach((b) => add(b.tags));

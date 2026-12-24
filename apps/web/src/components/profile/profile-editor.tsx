@@ -8,6 +8,7 @@ import { allTags } from "@/lib/profile/tags";
 
 import { ContactCard } from "./contact-card";
 import { CreateProfile } from "./create-profile";
+import { CustomSections } from "./custom-sections";
 import { ItemSection } from "./item-section";
 
 export function ProfileEditor() {
@@ -43,6 +44,7 @@ function ProfileSections({ profileId }: { profileId: string }) {
           tagSuggestions={tags}
         />
       ))}
+      <CustomSections profile={profile} tagSuggestions={tags} />
     </div>
   );
 }

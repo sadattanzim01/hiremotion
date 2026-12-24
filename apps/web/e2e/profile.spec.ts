@@ -144,3 +144,96 @@ test("deletes an item after confirmation", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("No experience yet.")).toBeVisible();
 });
+
+test("builds a custom section that persists across reloads", async ({
+  page,
+}) => {
+  const { data: profile } = await api.POST("/profiles", {
+    body: { full_name: "Ada Lovelace" },
+  });
+  if (!profile) throw new Error("Could not create profile");
+
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Add section" }).click();
+  const addSection = page.getByRole("form", { name: "Add section" });
+  await addSection.getByLabel("Title").fill("Papers");
+  await addSection.getByRole("button", { name: "Save" }).click();
+  await expect(addSection).toBeHidden();
+
+  await page.getByRole("button", { name: "Rename section Papers" }).click();
+  const rename = page.getByRole("form", { name: "Rename section" });
+  await rename.getByLabel("Title").fill("Publications");
+  await rename.getByRole("button", { name: "Save" }).click();
+  await expect(rename).toBeHidden();
+
+  const publications = page.getByRole("region", { name: "Publications" });
+  await publications.getByRole("button", { name: "Add item" }).click();
+  const item = page.getByRole("form", { name: "Add item" });
+  await item.getByLabel(/^Title/).fill("Notes on the Analytical Engine");
+  await item.getByLabel("Subtitle").fill("Scientific Memoirs");
+  await item.getByLabel("Start").fill("1843");
+  await item.getByRole("button", { name: "Save" }).click();
+  await expect(item).toBeHidden();
+
+  const bullet = page.getByLabel(
+    "New bullet for Notes on the Analytical Engine",
+  );
+  await bullet.fill("First published algorithm");
+  await bullet.press("Enter");
+  await expect(bullet).toHaveValue("");
+
+  await page.reload();
+
+  await expect(
+    publications.getByText("Notes on the Analytical Engine"),
+  ).toBeVisible();
+  await expect(
+    publications.getByText("Scientific Memoirs · 1843 – ?"),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("list", {
+        name: "Bullets for Notes on the Analytical Engine",
+      })
+      .getByText("First published algorithm"),
+  ).toBeVisible();
+});
+
+test("reorders custom sections by keyboard", async ({ page }) => {
+  const { data: profile } = await api.POST("/profiles", {
+    body: { full_name: "Ada Lovelace" },
+  });
+  if (!profile) throw new Error("Could not create profile");
+  const ids: string[] = [];
+  for (const title of ["Publications", "Languages"]) {
+    const { data } = await api.POST("/profiles/{profile_id}/custom-sections", {
+      params: { path: { profile_id: profile.id } },
+      body: { title },
+    });
+    if (!data) throw new Error(`Could not create ${title}`);
+    ids.push(data.id);
+  }
+
+  await page.goto("/profile");
+  const headings = page
+    .getByRole("list", { name: "Custom sections" })
+    .getByRole("heading", { level: 3 });
+  await expect(headings).toHaveText(["Publications", "Languages"]);
+
+  const handle = page.getByRole("button", {
+    name: "Move section Publications",
+  });
+  // Waits for dnd-kit to register each key: the pickup, then the move.
+  await handle.focus();
+  await page.keyboard.press("Space");
+  await expect(handle).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ArrowDown");
+  await expect(
+    page.getByText(`was moved over droppable area ${ids[1]}.`),
+  ).toBeAttached();
+  await page.keyboard.press("Space");
+  await expect(headings).toHaveText(["Languages", "Publications"]);
+
+  await page.reload();
+  await expect(headings).toHaveText(["Languages", "Publications"]);
+});

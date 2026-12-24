@@ -7,7 +7,13 @@ import {
 
 import { $api } from "@/lib/api/query";
 
-import type { Bullet, BulletKind, Item, ItemKind, Profile } from "./types";
+import type {
+  Bullet,
+  CustomSection,
+  Item,
+  Profile,
+  ProfileItemKind,
+} from "./types";
 
 export function profileQuery(profileId: string) {
   return $api.queryOptions("get", "/profiles/{profile_id}", {
@@ -43,23 +49,47 @@ export interface Lens<T> {
   set(profile: Profile, list: T[]): Profile;
 }
 
-export function itemsLens(kind: ItemKind): Lens<Item> {
+export function itemsLens(kind: ProfileItemKind): Lens<Item> {
   return {
     get: (profile) => profile[kind],
     set: (profile, list) => ({ ...profile, [kind]: list }),
   };
 }
 
-export function bulletsLens(kind: BulletKind, itemId: string): Lens<Bullet> {
+export const customSectionsLens: Lens<CustomSection> = {
+  get: (profile) => profile.custom_sections,
+  set: (profile, custom_sections) => ({ ...profile, custom_sections }),
+};
+
+export function sectionItemsLens(sectionId: string): Lens<Item> {
   return {
     get: (profile) =>
-      profile[kind].find((item) => item.id === itemId)?.bullets ?? [],
-    set: (profile, bullets) => ({
+      profile.custom_sections.find((s) => s.id === sectionId)?.items ?? [],
+    set: (profile, items) => ({
       ...profile,
-      [kind]: profile[kind].map((item) =>
-        item.id === itemId ? { ...item, bullets } : item,
+      custom_sections: profile.custom_sections.map((s) =>
+        s.id === sectionId
+          ? { ...s, items: items as Item<"custom_items">[] }
+          : s,
       ),
     }),
+  };
+}
+
+// The bullets of one item, inside whichever list holds that item.
+export function bulletsLens(items: Lens<Item>, itemId: string): Lens<Bullet> {
+  return {
+    get: (profile) => {
+      const item = items.get(profile).find((row) => row.id === itemId);
+      return item && "bullets" in item ? item.bullets : [];
+    },
+    set: (profile, bullets) =>
+      items.set(
+        profile,
+        items
+          .get(profile)
+          .map((row) => (row.id === itemId ? { ...row, bullets } : row)),
+      ),
   };
 }
 

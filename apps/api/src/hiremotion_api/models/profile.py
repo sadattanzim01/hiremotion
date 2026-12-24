@@ -75,6 +75,9 @@ class Profile(ProfileBase, TableBase, table=True):
     volunteering: list["Volunteering"] = Relationship(
         sa_relationship_kwargs=children("Volunteering.position")
     )
+    custom_sections: list["CustomSection"] = Relationship(
+        sa_relationship_kwargs=children("CustomSection.position")
+    )
 
 
 class ExperienceBase(Dated, Ordered, Tagged):
@@ -174,6 +177,34 @@ class Volunteering(VolunteeringBase, TableBase, table=True):
     bullets: list["Bullet"] = Relationship(sa_relationship_kwargs=children("Bullet.position"))
 
 
+class CustomSectionBase(Ordered):
+    title: str
+
+
+class CustomSection(CustomSectionBase, TableBase, table=True):
+    """A section the user names, such as Publications or Languages."""
+
+    __tablename__ = "custom_sections"
+
+    profile_id: uuid.UUID = profile_fk()
+    items: list["CustomItem"] = Relationship(sa_relationship_kwargs=children("CustomItem.position"))
+
+
+class CustomItemBase(Dated, Ordered, Tagged):
+    title: str
+    subtitle: str | None = None
+    location: str | None = None
+    url: str | None = None
+
+
+class CustomItem(CustomItemBase, TableBase, table=True):
+    __tablename__ = "custom_items"
+    __table_args__ = (current_has_no_end(),)
+
+    section_id: uuid.UUID = Field(foreign_key="custom_sections.id", ondelete="CASCADE", index=True)
+    bullets: list["Bullet"] = Relationship(sa_relationship_kwargs=children("Bullet.position"))
+
+
 class BulletBase(Ordered, Tagged):
     text: str
 
@@ -186,7 +217,8 @@ class Bullet(BulletBase, TableBase, table=True):
             "CAST(experience_id IS NOT NULL AS INTEGER)"
             " + CAST(project_id IS NOT NULL AS INTEGER)"
             " + CAST(education_id IS NOT NULL AS INTEGER)"
-            " + CAST(volunteering_id IS NOT NULL AS INTEGER) = 1",
+            " + CAST(volunteering_id IS NOT NULL AS INTEGER)"
+            " + CAST(custom_item_id IS NOT NULL AS INTEGER) = 1",
             name="one_parent",
         ),
     )
@@ -195,6 +227,7 @@ class Bullet(BulletBase, TableBase, table=True):
     project_id: uuid.UUID | None = parent_fk("projects")
     education_id: uuid.UUID | None = parent_fk("education")
     volunteering_id: uuid.UUID | None = parent_fk("volunteering")
+    custom_item_id: uuid.UUID | None = parent_fk("custom_items")
 
 
 # API schemas. A create body without a position appends the item.
@@ -229,6 +262,14 @@ class AwardCreate(AwardBase):
 
 
 class VolunteeringCreate(VolunteeringBase):
+    pass
+
+
+class CustomSectionCreate(CustomSectionBase):
+    pass
+
+
+class CustomItemCreate(CustomItemBase):
     pass
 
 
@@ -309,6 +350,17 @@ class VolunteeringUpdate(DatedUpdate, TagsUpdate):
     location: str | None = None
 
 
+class CustomSectionUpdate(SQLModel):
+    title: str = optional()
+
+
+class CustomItemUpdate(DatedUpdate, TagsUpdate):
+    title: str = optional()
+    subtitle: str | None = None
+    location: str | None = None
+    url: str | None = None
+
+
 class BulletUpdate(TagsUpdate):
     text: str = optional()
 
@@ -318,6 +370,7 @@ class BulletRead(BulletBase, ReadBase):
     project_id: uuid.UUID | None
     education_id: uuid.UUID | None
     volunteering_id: uuid.UUID | None
+    custom_item_id: uuid.UUID | None
 
 
 class ExperienceRead(ExperienceBase, ReadBase):
@@ -352,6 +405,16 @@ class VolunteeringRead(VolunteeringBase, ReadBase):
     bullets: list[BulletRead]
 
 
+class CustomItemRead(CustomItemBase, ReadBase):
+    section_id: uuid.UUID
+    bullets: list[BulletRead]
+
+
+class CustomSectionRead(CustomSectionBase, ReadBase):
+    profile_id: uuid.UUID
+    items: list[CustomItemRead]
+
+
 class ProfileSummary(ProfileBase, ReadBase):
     pass
 
@@ -364,6 +427,7 @@ class ProfileRead(ProfileBase, ReadBase):
     certifications: list[CertificationRead]
     awards: list[AwardRead]
     volunteering: list[VolunteeringRead]
+    custom_sections: list[CustomSectionRead]
 
 
 class Order(SQLModel):
