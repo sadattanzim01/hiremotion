@@ -194,6 +194,21 @@
         "title": "AwardUpdate",
         "type": "object"
       },
+      "Base64File": {
+        "additionalProperties": false,
+        "description": "A binary file, such as an image.",
+        "properties": {
+          "base64": {
+            "title": "Base64",
+            "type": "string"
+          }
+        },
+        "required": [
+          "base64"
+        ],
+        "title": "Base64File",
+        "type": "object"
+      },
       "BulletCreate": {
         "properties": {
           "position": {
@@ -604,6 +619,121 @@
           }
         },
         "title": "CertificationUpdate",
+        "type": "object"
+      },
+      "CompileError": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "errors": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LatexError"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "log": {
+            "default": "",
+            "description": "Tail of the TeX log",
+            "title": "Log",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "output": {
+            "default": "",
+            "description": "Tail of Tectonic's own messages",
+            "title": "Output",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "CompileError",
+        "type": "object"
+      },
+      "CompileJobRead": {
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CompileError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "pdf_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set once the job has succeeded",
+            "title": "Pdf Url"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "CompileJobRead",
+        "type": "object"
+      },
+      "CompileRequest": {
+        "additionalProperties": false,
+        "description": "The sandbox's own request format: text files as strings, binary files as base64.",
+        "properties": {
+          "files": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/components/schemas/Base64File"
+                }
+              ]
+            },
+            "minProperties": 1,
+            "title": "Files",
+            "type": "object"
+          },
+          "main": {
+            "default": "main.tex",
+            "title": "Main",
+            "type": "string"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "title": "CompileRequest",
         "type": "object"
       },
       "CustomItemCreate": {
@@ -1285,6 +1415,19 @@
         "title": "EducationUpdate",
         "type": "object"
       },
+      "ErrorCode": {
+        "enum": [
+          "compile_failed",
+          "timeout",
+          "output_too_large",
+          "too_large",
+          "busy",
+          "sandbox_unavailable",
+          "internal"
+        ],
+        "title": "ErrorCode",
+        "type": "string"
+      },
       "ExperienceCreate": {
         "properties": {
           "company": {
@@ -1547,6 +1690,42 @@
           "version"
         ],
         "title": "Health",
+        "type": "object"
+      },
+      "LatexError": {
+        "description": "One error from the TeX output, located when the log says where.",
+        "properties": {
+          "file": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "LatexError",
         "type": "object"
       },
       "Link": {
@@ -2917,6 +3096,147 @@
         "tags": [
           "profile",
           "profile"
+        ]
+      }
+    },
+    "/compile-jobs": {
+      "post": {
+        "operationId": "create_compile_job",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompileJobRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "413": {
+            "description": "Too many files or too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "queue_full or queue_unavailable"
+          }
+        },
+        "summary": "Create Compile Job",
+        "tags": [
+          "compile"
+        ]
+      }
+    },
+    "/compile-jobs/{job_id}": {
+      "get": {
+        "operationId": "read_compile_job",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompileJobRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Unknown or expired job"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "queue_full or queue_unavailable"
+          }
+        },
+        "summary": "Read Compile Job",
+        "tags": [
+          "compile"
+        ]
+      }
+    },
+    "/compile-jobs/{job_id}/pdf": {
+      "get": {
+        "operationId": "read_compile_job_pdf",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "The PDF"
+          },
+          "404": {
+            "description": "Unknown or expired job, or the job has no PDF"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "description": "queue_full or queue_unavailable"
+          }
+        },
+        "summary": "Read Compile Job Pdf",
+        "tags": [
+          "compile"
         ]
       }
     },
