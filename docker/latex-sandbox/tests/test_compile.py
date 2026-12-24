@@ -1,6 +1,7 @@
 import base64
 import http.client
 import json
+import re
 import time
 import urllib.parse
 from typing import Any
@@ -12,16 +13,21 @@ from helpers import Compile, document, send
 def test_health(base_url: str) -> None:
     response = send(f"{base_url}/health")
     assert response.status == 200
-    assert response.json() == {"status": "ok"}
+    data = response.json()
+    assert data["status"] == "ok"
+    assert re.fullmatch(r"\d+\.\d+\.\d+", data["tectonic"])
+    assert re.fullmatch(r"[0-9a-f]{64}", data["bundle_digest"])
+    assert data["version"] == f"{data['tectonic']}+{data['bundle_digest']}"
 
 
-def test_compiles_a_pdf(compile_tex: Compile) -> None:
+def test_compiles_a_pdf(base_url: str, compile_tex: Compile) -> None:
     response = compile_tex({"main.tex": document("Hello, sandbox.")})
 
     assert response.status == 200
     assert response.content_type == "application/pdf"
     assert response.body.startswith(b"%PDF-")
     assert response.job
+    assert response.version == send(f"{base_url}/health").json()["version"]
 
 
 def test_compiles_with_nested_and_base64_files(compile_tex: Compile) -> None:

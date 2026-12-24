@@ -42,6 +42,8 @@ class Config:
     port: int
     jail: Path
     bundle_url: str
+    tectonic_version: str
+    bundle_digest: str
     timeout_seconds: int
     cpu_seconds: int
     memory_mb: int
@@ -61,6 +63,8 @@ class Config:
             port=env_int("SANDBOX_PORT", 8080),
             jail=Path(os.environ.get("SANDBOX_JAIL", "/jail")),
             bundle_url=os.environ["TECTONIC_BUNDLE_URL"],
+            tectonic_version=os.environ["TECTONIC_VERSION"],
+            bundle_digest=os.environ["TECTONIC_BUNDLE_DIGEST"],
             timeout_seconds=env_int("SANDBOX_TIMEOUT_SECONDS", 30),
             cpu_seconds=env_int("SANDBOX_CPU_SECONDS", 20),
             memory_mb=env_int("SANDBOX_MEMORY_MB", 1024),
@@ -78,6 +82,11 @@ class Config:
     @property
     def work_root(self) -> Path:
         return self.jail / "work"
+
+    @property
+    def version(self) -> str:
+        # Changes whenever compile output can: callers use it in cache keys.
+        return f"{self.tectonic_version}+{self.bundle_digest}"
 
 
 class RequestError(Exception):
@@ -302,7 +311,16 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         if self.path == "/health":
-            self.send_json(HTTPStatus.OK, {"status": "ok"})
+            config = self.server.sandbox.config
+            self.send_json(
+                HTTPStatus.OK,
+                {
+                    "status": "ok",
+                    "version": config.version,
+                    "tectonic": config.tectonic_version,
+                    "bundle_digest": config.bundle_digest,
+                },
+            )
         else:
             self.send_json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
 
@@ -340,6 +358,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "application/pdf")
             self.send_header("Content-Length", str(len(result.pdf)))
             self.send_header("X-Sandbox-Job", result.job)
+            self.send_header("X-Sandbox-Version", self.server.sandbox.config.version)
             self.end_headers()
             self.wfile.write(result.pdf)
         else:
