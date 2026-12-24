@@ -141,8 +141,24 @@ def make_deps(config: WorkerConfig) -> Deps:
     )
 
 
+class HideJobArguments(logging.Filter):
+    """arq logs each job's arguments as it starts, and those are the user's sources."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple) and len(record.args) == 4 and "→" in str(record.msg):
+            record.args = (*record.args[:2], "…", record.args[3])
+        return True
+
+
+def hide_job_arguments() -> None:
+    arq_log = logging.getLogger("arq.worker")
+    if not any(isinstance(f, HideJobArguments) for f in arq_log.filters):
+        arq_log.addFilter(HideJobArguments())
+
+
 def worker_settings(config: WorkerConfig) -> dict[str, Any]:
     """Keyword arguments for arq's Worker."""
+    hide_job_arguments()
 
     async def startup(ctx: dict[str, Any]) -> None:
         ctx["deps"] = make_deps(config)
@@ -170,6 +186,8 @@ def worker_settings(config: WorkerConfig) -> dict[str, Any]:
         "max_jobs": config.latex_concurrency,
         "keep_result": config.compile_result_ttl_seconds,
         "health_check_interval": 30,
+        # Results hold TeX logs, which quote the user's sources.
+        "log_results": False,
         "on_startup": startup,
         "on_shutdown": shutdown,
     }

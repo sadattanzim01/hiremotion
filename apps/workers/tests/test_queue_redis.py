@@ -1,3 +1,4 @@
+import logging
 import uuid
 from collections.abc import AsyncIterator
 from itertools import count
@@ -63,3 +64,26 @@ async def test_busy_sandbox_is_retried(
     assert job is not None
     assert job.status == "succeeded"
     assert sandbox.compiles == 2
+
+
+async def test_logs_hold_no_sources(
+    queue: ArqCompileQueue,
+    config: WorkerConfig,
+    deps: Deps,
+    sandbox: FakeSandbox,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    secret = "Private résumé line"
+    sandbox.compile = lambda _request: httpx2.Response(
+        422, json={"error": "compile_failed", "log": secret, "output": secret}
+    )
+    # arq cuts what it logs at about 80 characters, so the secret goes first.
+    request = CompileRequest(files={"main.tex": f"{secret}\\documentclass{{article}}"})
+    await queue.enqueue(uuid.uuid4(), request)
+
+    with caplog.at_level(logging.DEBUG):
+        await run_burst(config, deps)
+
+    assert "compile_latex" in caplog.text
+    assert secret not in caplog.text
+    assert "compile_failed" not in caplog.text
