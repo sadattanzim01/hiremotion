@@ -30,8 +30,19 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # Queue tests run against this Redis.
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       TEST_POSTGRES_URL: postgresql+psycopg://hiremotion:hiremotion@localhost:5432/hiremotion_test
+      TEST_REDIS_URL: redis://localhost:6379/0
     defaults:
       run:
         working-directory: apps/api
@@ -42,6 +53,38 @@ jobs:
           python-version: "3.12"
           enable-cache: true
           cache-dependency-glob: apps/api/uv.lock
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest
+
+  workers:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_REDIS_URL: redis://localhost:6379/0
+    defaults:
+      run:
+        working-directory: apps/workers
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: |
+            apps/workers/uv.lock
+            apps/api/uv.lock
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
@@ -107,9 +150,20 @@ jobs:
             apps/web/test-results/
           retention-days: 7
 
-  # Builds the LaTeX sandbox and runs its isolation tests against it.
+  # Builds the LaTeX sandbox and runs its isolation tests against it, then compiles
+  # through the API, Redis and the worker against the same image.
   latex-sandbox:
     runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: docker/latex-sandbox
@@ -125,6 +179,27 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy
       - run: ./run-tests.sh
+      # Same hardening as compose, but on a published port so the worker tests can reach it.
+      - name: Start the sandbox
+        run: |
+          docker run -d --name latex-sandbox -p 127.0.0.1:8080:8080 \
+            --read-only --tmpfs /tmp:size=16m --tmpfs /jail/work:size=512m,mode=755 \
+            --cap-drop ALL --cap-add CHOWN --cap-add SETUID --cap-add SETGID --cap-add SYS_CHROOT \
+            --security-opt no-new-privileges --pids-limit 128 --memory 1536m --cpus 2 \
+            hiremotion-latex-sandbox
+          for _ in $(seq 60); do
+            curl -sf http://127.0.0.1:8080/health && exit 0
+            sleep 1
+          done
+          docker logs latex-sandbox
+          exit 1
+      - run: uv sync --locked
+        working-directory: apps/workers
+      - run: uv run pytest tests/test_pipeline.py
+        working-directory: apps/workers
+        env:
+          TEST_REDIS_URL: redis://localhost:6379/0
+          TEST_LATEX_SANDBOX_URL: http://127.0.0.1:8080
 
   # The pre-commit-hooks checks, for commits made without the hooks installed.
   # The local tool hooks are skipped: the api and web jobs run those tools.
@@ -135,4 +210,4 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       - run: uvx pre-commit run --all-files --show-diff-on-failure
         env:
-          SKIP: ruff,ruff-format,mypy,eslint,prettier,gen-api-check,ruff-latex-sandbox,ruff-format-latex-sandbox,mypy-latex-sandbox
+          SKIP: ruff,ruff-format,mypy,eslint,prettier,gen-api-check,ruff-latex-sandbox,ruff-format-latex-sandbox,mypy-latex-sandbox,ruff-workers,ruff-format-workers,mypy-workers
