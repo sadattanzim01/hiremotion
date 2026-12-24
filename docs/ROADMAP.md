@@ -18,7 +18,7 @@ Work one task at a time, in order. Mark a task `[x]` when it is merged.
 - [x] Models + migrations: profiles, experiences, projects, education, skills, bullets
 - [x] CRUD API with tests
 - [x] Profile editor UI: sections, add/edit/reorder items and bullets, tags
-- [ ] More profile sections: certifications, awards, volunteering, custom sections (models, API, UI)
+- [x] More profile sections: certifications, awards, volunteering, custom sections (models, API, UI)
 
 ### LaTeX pipeline
 - [x] Sandboxed Tectonic image (no shell-escape, no network, limits)
