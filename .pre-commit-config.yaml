@@ -77,6 +77,26 @@ repos:
         files: ^docker/latex-sandbox/(.*\.py|pyproject\.toml)$
         pass_filenames: false
 
+      - id: ruff-workers
+        name: ruff check (workers)
+        language: system
+        entry: bash -c 'cd apps/workers && uv run ruff check --fix "${@#apps/workers/}"' --
+        files: ^apps/workers/.*\.py$
+
+      - id: ruff-format-workers
+        name: ruff format (workers)
+        language: system
+        entry: bash -c 'cd apps/workers && uv run ruff format "${@#apps/workers/}"' --
+        files: ^apps/workers/.*\.py$
+
+      # Also on api changes: the workers import the api package.
+      - id: mypy-workers
+        name: mypy (workers)
+        language: system
+        entry: bash -c 'cd apps/workers && uv run mypy'
+        files: ^apps/(workers|api/src)/(.*\.py|pyproject\.toml)$
+        pass_filenames: false
+
       # Re-exports openapi.json (the hook fails if it changed), then checks the TS types match it.
       - id: gen-api-check
         name: OpenAPI schema and TS types up to date

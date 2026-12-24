@@ -1,0 +1,11 @@
+{
+ "files": {
+  "main.tex": "\\documentclass{article}\n\\usepackage{tikz}\n\\begin{document}\nx\n\\end{document}\n"
+ },
+ "status": 422,
+ "body": {
+  "error": "compile_failed",
+  "log": "**\n(main.tex\nLaTeX2e <2021-11-15> patch level 1\nL3 programming layer <2022-02-24> (article.cls\nDocument Class: article 2021/10/04 v1.4n Standard LaTeX document class\n(size10.clo\nFile: size10.clo 2021/10/04 v1.4n Standard LaTeX file (size option)\n)\n\\c@part=\\count181\n\\c@section=\\count182\n\\c@subsection=\\count183\n\\c@subsubsection=\\count184\n\\c@paragraph=\\count185\n\\c@subparagraph=\\count186\n\\c@figure=\\count187\n\\c@table=\\count188\n\\abovecaptionskip=\\skip47\n\\belowcaptionskip=\\skip48\n\\bibindent=\\dimen138\n)\n! ! LaTeX Error: File `tikz.sty' not found..\n\\@missingfileerror ...or: File `#1.#2' not found.}\n                                                  \nl.3 \\begin\n          {document}\nNo pages of output.\n",
+  "output": "error: main.tex:3: ! LaTeX Error: File `tikz.sty' not found.\nerror: something bad happened inside XeTeX; its output follows:\n\n===============================================================================\n(main.tex\nLaTeX2e <2021-11-15> patch level 1\nL3 programming layer <2022-02-24> (article.cls\nDocument Class: article 2021/10/04 v1.4n Standard LaTeX document class\n(size10.clo))\n! ! LaTeX Error: File `tikz.sty' not found..\n\\@missingfileerror ...or: File `#1.#2' not found.}\n                                                  \nl.3 \\begin\n          {document}\nNo pages of output.\nTranscript written on main.log.\n===============================================================================\nerror: the XeTeX engine had an unrecoverable error\ncaused by: halted on potentially-recoverable error as specified\n"
+ }
+}
