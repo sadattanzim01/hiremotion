@@ -1,4 +1,4 @@
-import type { Bullet, Item, Profile } from "@/lib/profile/types";
+import type { Bullet, CustomSection, Item, Profile } from "@/lib/profile/types";
 
 const stamp = {
   created_at: "2026-01-01T00:00:00Z",
@@ -60,6 +60,37 @@ export function makeVolunteering(
     tags: [],
     bullets,
   };
+}
+
+export function makeCustomItem(
+  id: string,
+  title: string,
+  bullets: Bullet[] = [],
+  sectionId = "cs-1",
+): Item<"custom_items"> {
+  return {
+    ...stamp,
+    id,
+    section_id: sectionId,
+    title,
+    subtitle: null,
+    location: null,
+    url: null,
+    start_date: null,
+    end_date: null,
+    is_current: false,
+    position: 0,
+    tags: [],
+    bullets,
+  };
+}
+
+export function makeCustomSection(
+  id: string,
+  title: string,
+  items: Item<"custom_items">[] = [],
+): CustomSection {
+  return { ...stamp, id, profile_id: "p-1", title, position: 0, items };
 }
 
 export function makeProfile(overrides: Partial<Profile> = {}): Profile {

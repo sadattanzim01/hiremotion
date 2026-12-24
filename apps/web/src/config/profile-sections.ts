@@ -53,6 +53,29 @@ const dates: FieldConfig<"start_date" | "end_date">[] = [
   { name: "end_date", label: "End", type: "date" },
 ];
 
+// The items of every custom section; the user names each section.
+export const customItemSection: AnySection = section({
+  kind: "custom_items",
+  title: "Custom section",
+  description: "",
+  noun: "item",
+  dated: true,
+  hasBullets: true,
+  heading: ["title"],
+  detail: ["subtitle", "location", "url"],
+  fields: [
+    { name: "title", label: "Title", required: true },
+    {
+      name: "subtitle",
+      label: "Subtitle",
+      placeholder: "Publisher, venue or level",
+    },
+    { name: "location", label: "Location" },
+    { name: "url", label: "URL", type: "url" },
+    ...dates,
+  ],
+});
+
 // Profile sections, in display order. Each kind needs matching API routes.
 export const profileSections: AnySection[] = [
   section({

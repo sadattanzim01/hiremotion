@@ -9,6 +9,9 @@ export type Link = Schemas["Link"];
 export type Bullet = Schemas["BulletRead"];
 export type BulletCreate = Schemas["BulletCreate"];
 export type BulletUpdate = Schemas["BulletUpdate"];
+export type CustomSection = Schemas["CustomSectionRead"];
+export type CustomSectionCreate = Schemas["CustomSectionCreate"];
+export type CustomSectionUpdate = Schemas["CustomSectionUpdate"];
 
 export interface ItemTypes {
   experiences: {
@@ -45,6 +48,11 @@ export interface ItemTypes {
     read: Schemas["VolunteeringRead"];
     create: Schemas["VolunteeringCreate"];
     update: Schemas["VolunteeringUpdate"];
+  };
+  custom_items: {
+    read: Schemas["CustomItemRead"];
+    create: Schemas["CustomItemCreate"];
+    update: Schemas["CustomItemUpdate"];
   };
 }
 

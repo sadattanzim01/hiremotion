@@ -7,7 +7,13 @@ import {
 
 import { $api } from "@/lib/api/query";
 
-import type { Bullet, Item, Profile, ProfileItemKind } from "./types";
+import type {
+  Bullet,
+  CustomSection,
+  Item,
+  Profile,
+  ProfileItemKind,
+} from "./types";
 
 export function profileQuery(profileId: string) {
   return $api.queryOptions("get", "/profiles/{profile_id}", {
@@ -47,6 +53,26 @@ export function itemsLens(kind: ProfileItemKind): Lens<Item> {
   return {
     get: (profile) => profile[kind],
     set: (profile, list) => ({ ...profile, [kind]: list }),
+  };
+}
+
+export const customSectionsLens: Lens<CustomSection> = {
+  get: (profile) => profile.custom_sections,
+  set: (profile, custom_sections) => ({ ...profile, custom_sections }),
+};
+
+export function sectionItemsLens(sectionId: string): Lens<Item> {
+  return {
+    get: (profile) =>
+      profile.custom_sections.find((s) => s.id === sectionId)?.items ?? [],
+    set: (profile, items) => ({
+      ...profile,
+      custom_sections: profile.custom_sections.map((s) =>
+        s.id === sectionId
+          ? { ...s, items: items as Item<"custom_items">[] }
+          : s,
+      ),
+    }),
   };
 }
 

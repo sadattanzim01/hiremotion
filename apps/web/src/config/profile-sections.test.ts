@@ -7,7 +7,13 @@ import { describe, expect, it } from "vitest";
 import { bulletApi, itemApi } from "@/lib/profile/api";
 import type { ItemKind } from "@/lib/profile/types";
 
-import { contactFields, profileSections } from "./profile-sections";
+import {
+  contactFields,
+  customItemSection,
+  profileSections,
+} from "./profile-sections";
+
+const allSections = [...profileSections, customItemSection];
 
 type Schema = { required?: string[]; properties: Record<string, unknown> };
 
@@ -25,18 +31,19 @@ const createSchema: Record<ItemKind, string> = {
   certifications: "CertificationCreate",
   awards: "AwardCreate",
   volunteering: "VolunteeringCreate",
+  custom_items: "CustomItemCreate",
 };
 
 describe("profile section config", () => {
   it("covers every item kind once, each with API calls", () => {
-    const kinds = profileSections.map((s) => s.kind);
+    const kinds = allSections.map((s) => s.kind);
     expect([...kinds].sort()).toEqual(Object.keys(itemApi).sort());
-    for (const section of profileSections) {
+    for (const section of allSections) {
       expect(section.hasBullets).toBe(section.kind in bulletApi);
     }
   });
 
-  it.each(profileSections)(
+  it.each(allSections)(
     "$kind marks the API's required fields as required",
     (section) => {
       const schema = schemas[createSchema[section.kind]]!;
