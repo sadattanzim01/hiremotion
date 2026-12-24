@@ -1,18 +1,20 @@
-"""Routes for the items under a profile and the bullets under an item.
+"""Routes for the items under a parent and the bullets under an item.
 
-The item types share one shape, so one factory builds their routes.
+The item types share one shape, so one factory builds their routes. Most
+items belong to a profile; custom items belong to a custom section.
 """
 
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from types import GenericAlias
-from typing import Any, cast
+from typing import Annotated, Any, cast
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Path, Response, status
 from sqlmodel import Session, SQLModel, col, select
 
 from hiremotion_api.db import SessionDep
+from hiremotion_api.models.base import TableBase
 from hiremotion_api.models.profile import (
     Award,
     AwardCreate,
@@ -26,6 +28,14 @@ from hiremotion_api.models.profile import (
     CertificationCreate,
     CertificationRead,
     CertificationUpdate,
+    CustomItem,
+    CustomItemCreate,
+    CustomItemRead,
+    CustomItemUpdate,
+    CustomSection,
+    CustomSectionCreate,
+    CustomSectionRead,
+    CustomSectionUpdate,
     Education,
     EducationCreate,
     EducationRead,
@@ -58,7 +68,28 @@ from hiremotion_api.routes.crud import (
     next_position,
 )
 
-type ItemTable = Experience | Project | Education | Skill | Certification | Award | Volunteering
+type ItemTable = (
+    Experience
+    | Project
+    | Education
+    | Skill
+    | Certification
+    | Award
+    | Volunteering
+    | CustomSection
+    | CustomItem
+)
+
+
+@dataclass(frozen=True)
+class Parent:
+    table: type[TableBase]
+    fk: str  # the child's column, also the URL parameter
+    path: str  # URL segment
+
+
+PROFILE = Parent(Profile, "profile_id", "profiles")
+CUSTOM_SECTION = Parent(CustomSection, "section_id", "custom-sections")
 
 
 @dataclass(frozen=True)
@@ -67,10 +98,16 @@ class ItemKind:
     create: type[SQLModel]
     update: type[SQLModel]
     read: type[SQLModel]
-    path: str  # URL segment, also the Profile relationship name
+    path: str  # URL segment under the parent
     one: str  # names operations: create_<one>, list_<many>
     many: str
     has_bullets: bool
+    parent: Parent = PROFILE
+    member_path: str | None = None  # URL segment of one item, if not path
+
+    @property
+    def member(self) -> str:
+        return self.member_path or self.path
 
 
 ITEM_KINDS = (
@@ -130,12 +167,34 @@ ITEM_KINDS = (
         "volunteering",
         has_bullets=True,
     ),
+    ItemKind(
+        CustomSection,
+        CustomSectionCreate,
+        CustomSectionUpdate,
+        CustomSectionRead,
+        "custom-sections",
+        "custom_section",
+        "custom_sections",
+        has_bullets=False,
+    ),
+    ItemKind(
+        CustomItem,
+        CustomItemCreate,
+        CustomItemUpdate,
+        CustomItemRead,
+        "items",
+        "custom_item",
+        "custom_items",
+        has_bullets=True,
+        parent=CUSTOM_SECTION,
+        member_path="custom-items",
+    ),
 )
 
 
-def with_body[F: Callable[..., Any]](handler: F, body: type[SQLModel]) -> F:
-    # The body type is only known here at runtime; FastAPI reads it from the annotation.
-    handler.__annotations__["body"] = body
+def annotate[F: Callable[..., Any]](handler: F, **annotations: Any) -> F:
+    # Some types are only known here at runtime; FastAPI reads them from the annotations.
+    handler.__annotations__.update(annotations)
     return handler
 
 
@@ -146,29 +205,33 @@ def list_of(model: type[SQLModel]) -> Any:
 def item_router(kind: ItemKind) -> APIRouter:
     router = APIRouter(tags=["profile"], responses=NOT_FOUND)
     table = kind.table
+    parent = kind.parent
+    parent_column = col(getattr(table, parent.fk))
+    # Handlers take parent_id; the URL names it after the parent, such as profile_id.
+    parent_id_type = Annotated[uuid.UUID, Path(alias=parent.fk)]
 
-    def items_of(session: Session, profile_id: uuid.UUID) -> list[ItemTable]:
+    def items_of(session: Session, parent_id: uuid.UUID) -> list[ItemTable]:
         rows = session.exec(
-            select(table).where(col(table.profile_id) == profile_id).order_by(col(table.position))
+            select(table).where(parent_column == parent_id).order_by(col(table.position))
         )
         # select() on a union of tables types its rows as plain SQLModel.
         return cast(list[ItemTable], list(rows.all()))
 
-    def create(profile_id: uuid.UUID, body: SQLModel, session: SessionDep) -> SQLModel:
-        get_or_404(session, Profile, profile_id)
-        extra: dict[str, Any] = {"profile_id": profile_id}
+    def create(parent_id: uuid.UUID, body: SQLModel, session: SessionDep) -> SQLModel:
+        get_or_404(session, parent.table, parent_id)
+        extra: dict[str, Any] = {parent.fk: parent_id}
         if "position" not in body.model_fields_set:
-            parent = col(table.profile_id) == profile_id
-            extra["position"] = next_position(session, col(table.position), parent)
+            siblings = parent_column == parent_id
+            extra["position"] = next_position(session, col(table.position), siblings)
         row = table.model_validate(body, update=extra)
         check_dates(row)
         session.add(row)
         session.commit()
         return kind.read.model_validate(row)
 
-    def list_items(profile_id: uuid.UUID, session: SessionDep) -> list[SQLModel]:
-        get_or_404(session, Profile, profile_id)
-        return [kind.read.model_validate(row) for row in items_of(session, profile_id)]
+    def list_items(parent_id: uuid.UUID, session: SessionDep) -> list[SQLModel]:
+        get_or_404(session, parent.table, parent_id)
+        return [kind.read.model_validate(row) for row in items_of(session, parent_id)]
 
     def update(item_id: uuid.UUID, body: SQLModel, session: SessionDep) -> SQLModel:
         row = get_or_404(session, table, item_id)
@@ -181,17 +244,17 @@ def item_router(kind: ItemKind) -> APIRouter:
         session.commit()
         return Response(status_code=status.HTTP_204_NO_CONTENT)
 
-    def reorder(profile_id: uuid.UUID, body: Order, session: SessionDep) -> list[SQLModel]:
-        get_or_404(session, Profile, profile_id)
-        rows = apply_order(items_of(session, profile_id), body.ids)
+    def reorder(parent_id: uuid.UUID, body: Order, session: SessionDep) -> list[SQLModel]:
+        get_or_404(session, parent.table, parent_id)
+        rows = apply_order(items_of(session, parent_id), body.ids)
         session.commit()
         return [kind.read.model_validate(row) for row in rows]
 
-    collection = f"/profiles/{{profile_id}}/{kind.path}"
-    member = f"/{kind.path}/{{item_id}}"
+    collection = f"/{parent.path}/{{{parent.fk}}}/{kind.path}"
+    member = f"/{kind.member}/{{item_id}}"
     router.add_api_route(
         collection,
-        with_body(create, kind.create),
+        annotate(create, parent_id=parent_id_type, body=kind.create),
         methods=["POST"],
         name=f"create_{kind.one}",
         response_model=kind.read,
@@ -199,14 +262,14 @@ def item_router(kind: ItemKind) -> APIRouter:
     )
     router.add_api_route(
         collection,
-        list_items,
+        annotate(list_items, parent_id=parent_id_type),
         methods=["GET"],
         name=f"list_{kind.many}",
         response_model=list_of(kind.read),
     )
     router.add_api_route(
         member,
-        with_body(update, kind.update),
+        annotate(update, body=kind.update),
         methods=["PATCH"],
         name=f"update_{kind.one}",
         response_model=kind.read,
@@ -220,7 +283,7 @@ def item_router(kind: ItemKind) -> APIRouter:
     )
     router.add_api_route(
         f"{collection}/order",
-        reorder,
+        annotate(reorder, parent_id=parent_id_type),
         methods=["PUT"],
         name=f"reorder_{kind.many}",
         response_model=list_of(kind.read),
@@ -259,7 +322,7 @@ def bullet_router(kind: ItemKind) -> APIRouter:
         session.commit()
         return [BulletRead.model_validate(bullet) for bullet in bullets]
 
-    bullets = f"/{kind.path}/{{item_id}}/bullets"
+    bullets = f"/{kind.member}/{{item_id}}/bullets"
     router.add_api_route(
         bullets,
         create,
