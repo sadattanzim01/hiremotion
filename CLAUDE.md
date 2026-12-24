@@ -76,6 +76,12 @@ cd apps/web && pnpm format                                  # format with Pretti
 cd apps/web && pnpm gen:api                                 # export OpenAPI schema + regenerate TS types
 cd apps/web && pnpm gen:api:check                           # fail if generated TS types are stale
 cd apps/api && uv run python -m hiremotion_api.openapi      # export apps/api/openapi.json only
+cd apps/api && TEST_REDIS_URL=redis://localhost:6379/15 uv run pytest  # queue tests on Redis too; wipes that db
+cd apps/workers && uv sync                                  # install worker deps
+cd apps/workers && uv run pytest                            # worker tests
+cd apps/workers && TEST_REDIS_URL=redis://localhost:6379/15 TEST_LATEX_SANDBOX_URL=http://localhost:8080 uv run pytest  # + Redis and real-sandbox pipeline tests; wipes that db
+cd apps/workers && uv run ruff check . && uv run mypy       # worker lint + types
+cd apps/workers && uv run python -m hiremotion_workers      # run the worker (needs Redis and the sandbox)
 docker/latex-sandbox/run-tests.sh                           # build LaTeX sandbox + isolation tests (Docker)
 cd docker/latex-sandbox && uv run ruff check . && uv run mypy  # sandbox lint + types
 ```
