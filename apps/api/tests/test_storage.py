@@ -15,11 +15,6 @@ pytestmark = pytest.mark.anyio
 
 
 @pytest.fixture
-def anyio_backend() -> str:
-    return "asyncio"
-
-
-@pytest.fixture
 def storage(tmp_path: Path) -> LocalStorageProvider:
     return LocalStorageProvider(tmp_path / "files")
 
