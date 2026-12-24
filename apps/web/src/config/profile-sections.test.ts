@@ -22,6 +22,9 @@ const createSchema: Record<ItemKind, string> = {
   projects: "ProjectCreate",
   education: "EducationCreate",
   skills: "SkillCreate",
+  certifications: "CertificationCreate",
+  awards: "AwardCreate",
+  volunteering: "VolunteeringCreate",
 };
 
 describe("profile section config", () => {

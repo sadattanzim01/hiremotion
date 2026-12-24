@@ -24,6 +24,7 @@ Work one task at a time, in order. Mark a task `[x]` when it is merged.
 - [x] Sandboxed Tectonic image (no shell-escape, no network, limits)
 - [ ] LaTeX worker: compile job via ARQ, store PDF via StorageProvider, return errors cleanly
 - [ ] Template loader: read `packages/templates/*/manifest.json`, render with custom delimiters
+  - Templates must render custom sections generically (any title, any number of items), not per section name
 - [ ] 5 starter templates: tech, finance, healthcare, academia CV, general/new grad
 - [ ] CI job that compiles every template with sample data
 
@@ -58,6 +59,7 @@ Work one task at a time, in order. Mark a task `[x]` when it is merged.
 - [ ] CSV import/export
 - [ ] Dashboard: funnel, response rate, time to reply, weekly volume, outcomes by resume version and source
 - [ ] Profile import from PDF / LinkedIn export
+- [ ] Custom sections: per-section field schema
 - [ ] Tag v0.2.0
 
 ## v0.3 Interview (text)

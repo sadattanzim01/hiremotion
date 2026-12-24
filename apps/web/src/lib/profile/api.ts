@@ -129,6 +129,91 @@ export const itemApi: { [K in ItemKind]: ItemApi<K> } = {
         }),
       ),
   },
+  certifications: {
+    create: (profile_id, body) =>
+      unwrap(
+        api.POST("/profiles/{profile_id}/certifications", {
+          params: { path: { profile_id } },
+          body,
+        }),
+      ),
+    update: (item_id, body) =>
+      unwrap(
+        api.PATCH("/certifications/{item_id}", {
+          params: { path: { item_id } },
+          body,
+        }),
+      ),
+    remove: (item_id) =>
+      unwrap(
+        api.DELETE("/certifications/{item_id}", {
+          params: { path: { item_id } },
+        }),
+      ),
+    reorder: (profile_id, ids) =>
+      unwrap(
+        api.PUT("/profiles/{profile_id}/certifications/order", {
+          params: { path: { profile_id } },
+          body: { ids },
+        }),
+      ),
+  },
+  awards: {
+    create: (profile_id, body) =>
+      unwrap(
+        api.POST("/profiles/{profile_id}/awards", {
+          params: { path: { profile_id } },
+          body,
+        }),
+      ),
+    update: (item_id, body) =>
+      unwrap(
+        api.PATCH("/awards/{item_id}", {
+          params: { path: { item_id } },
+          body,
+        }),
+      ),
+    remove: (item_id) =>
+      unwrap(
+        api.DELETE("/awards/{item_id}", { params: { path: { item_id } } }),
+      ),
+    reorder: (profile_id, ids) =>
+      unwrap(
+        api.PUT("/profiles/{profile_id}/awards/order", {
+          params: { path: { profile_id } },
+          body: { ids },
+        }),
+      ),
+  },
+  volunteering: {
+    create: (profile_id, body) =>
+      unwrap(
+        api.POST("/profiles/{profile_id}/volunteering", {
+          params: { path: { profile_id } },
+          body,
+        }),
+      ),
+    update: (item_id, body) =>
+      unwrap(
+        api.PATCH("/volunteering/{item_id}", {
+          params: { path: { item_id } },
+          body,
+        }),
+      ),
+    remove: (item_id) =>
+      unwrap(
+        api.DELETE("/volunteering/{item_id}", {
+          params: { path: { item_id } },
+        }),
+      ),
+    reorder: (profile_id, ids) =>
+      unwrap(
+        api.PUT("/profiles/{profile_id}/volunteering/order", {
+          params: { path: { profile_id } },
+          body: { ids },
+        }),
+      ),
+  },
 };
 
 export interface BulletApi {
@@ -180,6 +265,22 @@ export const bulletApi: { [K in BulletKind]: BulletApi } = {
     reorder: (item_id, ids) =>
       unwrap(
         api.PUT("/education/{item_id}/bullets/order", {
+          params: { path: { item_id } },
+          body: { ids },
+        }),
+      ),
+  },
+  volunteering: {
+    create: (item_id, body) =>
+      unwrap(
+        api.POST("/volunteering/{item_id}/bullets", {
+          params: { path: { item_id } },
+          body,
+        }),
+      ),
+    reorder: (item_id, ids) =>
+      unwrap(
+        api.PUT("/volunteering/{item_id}/bullets/order", {
           params: { path: { item_id } },
           body: { ids },
         }),

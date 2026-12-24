@@ -1,6 +1,6 @@
 """Routes for the items under a profile and the bullets under an item.
 
-The four item types share one shape, so one factory builds their routes.
+The item types share one shape, so one factory builds their routes.
 """
 
 import uuid
@@ -14,10 +14,18 @@ from sqlmodel import Session, SQLModel, col, select
 
 from hiremotion_api.db import SessionDep
 from hiremotion_api.models.profile import (
+    Award,
+    AwardCreate,
+    AwardRead,
+    AwardUpdate,
     Bullet,
     BulletCreate,
     BulletRead,
     BulletUpdate,
+    Certification,
+    CertificationCreate,
+    CertificationRead,
+    CertificationUpdate,
     Education,
     EducationCreate,
     EducationRead,
@@ -36,6 +44,10 @@ from hiremotion_api.models.profile import (
     SkillCreate,
     SkillRead,
     SkillUpdate,
+    Volunteering,
+    VolunteeringCreate,
+    VolunteeringRead,
+    VolunteeringUpdate,
 )
 from hiremotion_api.routes.crud import (
     NOT_FOUND,
@@ -46,7 +58,7 @@ from hiremotion_api.routes.crud import (
     next_position,
 )
 
-type ItemTable = Experience | Project | Education | Skill
+type ItemTable = Experience | Project | Education | Skill | Certification | Award | Volunteering
 
 
 @dataclass(frozen=True)
@@ -94,6 +106,29 @@ ITEM_KINDS = (
     ),
     ItemKind(
         Skill, SkillCreate, SkillUpdate, SkillRead, "skills", "skill", "skills", has_bullets=False
+    ),
+    ItemKind(
+        Certification,
+        CertificationCreate,
+        CertificationUpdate,
+        CertificationRead,
+        "certifications",
+        "certification",
+        "certifications",
+        has_bullets=False,
+    ),
+    ItemKind(
+        Award, AwardCreate, AwardUpdate, AwardRead, "awards", "award", "awards", has_bullets=False
+    ),
+    ItemKind(
+        Volunteering,
+        VolunteeringCreate,
+        VolunteeringUpdate,
+        VolunteeringRead,
+        "volunteering",
+        "volunteering",
+        "volunteering",
+        has_bullets=True,
     ),
 )
 

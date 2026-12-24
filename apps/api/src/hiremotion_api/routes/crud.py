@@ -8,7 +8,7 @@ from sqlalchemy import ColumnElement, func
 from sqlmodel import Session, SQLModel, select
 
 from hiremotion_api.models.base import TableBase
-from hiremotion_api.models.profile import Dated
+from hiremotion_api.models.profile import CertificationBase, Dated
 
 NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"description": "Not found"}}
 
@@ -37,9 +37,22 @@ def next_position(session: Session, position: Any, parent: ColumnElement[bool]) 
     return 0 if highest is None else int(highest) + 1
 
 
+def before(a: str, b: str) -> bool:
+    # Compares only the shared precision: "2024" is not before "2024-06".
+    n = min(len(a), len(b))
+    return a[:n] < b[:n]
+
+
 def check_dates(row: SQLModel) -> None:
     if isinstance(row, Dated) and row.is_current and row.end_date is not None:
         raise invalid("end_date", "a current item has no end date", row.end_date)
+    if (
+        isinstance(row, CertificationBase)
+        and row.issue_date is not None
+        and row.expiry_date is not None
+        and before(row.expiry_date, row.issue_date)
+    ):
+        raise invalid("expiry_date", "expires before it was issued", row.expiry_date)
 
 
 def apply_patch(row: SQLModel, body: SQLModel) -> None:

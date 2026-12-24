@@ -15,7 +15,13 @@ class Link(TypedDict):
 
 def children(order_by: str) -> dict[str, Any]:
     # The database cascades deletes; the ORM only drops removed rows.
-    return {"order_by": order_by, "cascade": "all, delete-orphan", "passive_deletes": True}
+    # selectin loads each level in one query, so reading a profile tree is never N+1.
+    return {
+        "order_by": order_by,
+        "cascade": "all, delete-orphan",
+        "passive_deletes": True,
+        "lazy": "selectin",
+    }
 
 
 def profile_fk() -> Any:
@@ -62,6 +68,13 @@ class Profile(ProfileBase, TableBase, table=True):
         sa_relationship_kwargs=children("Education.position")
     )
     skills: list["Skill"] = Relationship(sa_relationship_kwargs=children("Skill.position"))
+    certifications: list["Certification"] = Relationship(
+        sa_relationship_kwargs=children("Certification.position")
+    )
+    awards: list["Award"] = Relationship(sa_relationship_kwargs=children("Award.position"))
+    volunteering: list["Volunteering"] = Relationship(
+        sa_relationship_kwargs=children("Volunteering.position")
+    )
 
 
 class ExperienceBase(Dated, Ordered, Tagged):
@@ -119,6 +132,48 @@ class Skill(SkillBase, TableBase, table=True):
     profile_id: uuid.UUID = profile_fk()
 
 
+class CertificationBase(Ordered, Tagged):
+    name: str
+    issuer: str | None = None
+    issue_date: PartialDate | None = None
+    expiry_date: PartialDate | None = None
+    credential_id: str | None = None
+    url: str | None = None
+
+
+class Certification(CertificationBase, TableBase, table=True):
+    __tablename__ = "certifications"
+
+    profile_id: uuid.UUID = profile_fk()
+
+
+class AwardBase(Ordered, Tagged):
+    title: str
+    issuer: str | None = None
+    date: PartialDate | None = None
+    description: str | None = None
+
+
+class Award(AwardBase, TableBase, table=True):
+    __tablename__ = "awards"
+
+    profile_id: uuid.UUID = profile_fk()
+
+
+class VolunteeringBase(Dated, Ordered, Tagged):
+    organization: str
+    role: str
+    location: str | None = None
+
+
+class Volunteering(VolunteeringBase, TableBase, table=True):
+    __tablename__ = "volunteering"
+    __table_args__ = (current_has_no_end(),)
+
+    profile_id: uuid.UUID = profile_fk()
+    bullets: list["Bullet"] = Relationship(sa_relationship_kwargs=children("Bullet.position"))
+
+
 class BulletBase(Ordered, Tagged):
     text: str
 
@@ -130,7 +185,8 @@ class Bullet(BulletBase, TableBase, table=True):
         CheckConstraint(
             "CAST(experience_id IS NOT NULL AS INTEGER)"
             " + CAST(project_id IS NOT NULL AS INTEGER)"
-            " + CAST(education_id IS NOT NULL AS INTEGER) = 1",
+            " + CAST(education_id IS NOT NULL AS INTEGER)"
+            " + CAST(volunteering_id IS NOT NULL AS INTEGER) = 1",
             name="one_parent",
         ),
     )
@@ -138,6 +194,7 @@ class Bullet(BulletBase, TableBase, table=True):
     experience_id: uuid.UUID | None = parent_fk("experiences")
     project_id: uuid.UUID | None = parent_fk("projects")
     education_id: uuid.UUID | None = parent_fk("education")
+    volunteering_id: uuid.UUID | None = parent_fk("volunteering")
 
 
 # API schemas. A create body without a position appends the item.
@@ -160,6 +217,18 @@ class EducationCreate(EducationBase):
 
 
 class SkillCreate(SkillBase):
+    pass
+
+
+class CertificationCreate(CertificationBase):
+    pass
+
+
+class AwardCreate(AwardBase):
+    pass
+
+
+class VolunteeringCreate(VolunteeringBase):
     pass
 
 
@@ -218,6 +287,28 @@ class SkillUpdate(TagsUpdate):
     category: str | None = None
 
 
+class CertificationUpdate(TagsUpdate):
+    name: str = optional()
+    issuer: str | None = None
+    issue_date: PartialDate | None = None
+    expiry_date: PartialDate | None = None
+    credential_id: str | None = None
+    url: str | None = None
+
+
+class AwardUpdate(TagsUpdate):
+    title: str = optional()
+    issuer: str | None = None
+    date: PartialDate | None = None
+    description: str | None = None
+
+
+class VolunteeringUpdate(DatedUpdate, TagsUpdate):
+    organization: str = optional()
+    role: str = optional()
+    location: str | None = None
+
+
 class BulletUpdate(TagsUpdate):
     text: str = optional()
 
@@ -226,6 +317,7 @@ class BulletRead(BulletBase, ReadBase):
     experience_id: uuid.UUID | None
     project_id: uuid.UUID | None
     education_id: uuid.UUID | None
+    volunteering_id: uuid.UUID | None
 
 
 class ExperienceRead(ExperienceBase, ReadBase):
@@ -247,6 +339,19 @@ class SkillRead(SkillBase, ReadBase):
     profile_id: uuid.UUID
 
 
+class CertificationRead(CertificationBase, ReadBase):
+    profile_id: uuid.UUID
+
+
+class AwardRead(AwardBase, ReadBase):
+    profile_id: uuid.UUID
+
+
+class VolunteeringRead(VolunteeringBase, ReadBase):
+    profile_id: uuid.UUID
+    bullets: list[BulletRead]
+
+
 class ProfileSummary(ProfileBase, ReadBase):
     pass
 
@@ -256,6 +361,9 @@ class ProfileRead(ProfileBase, ReadBase):
     projects: list[ProjectRead]
     education: list[EducationRead]
     skills: list[SkillRead]
+    certifications: list[CertificationRead]
+    awards: list[AwardRead]
+    volunteering: list[VolunteeringRead]
 
 
 class Order(SQLModel):

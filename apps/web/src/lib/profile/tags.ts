@@ -9,6 +9,9 @@ export function allTags(profile: Profile): string[] {
     ...profile.projects,
     ...profile.education,
     ...profile.skills,
+    ...profile.certifications,
+    ...profile.awards,
+    ...profile.volunteering,
   ]) {
     add(item.tags);
     if ("bullets" in item) item.bullets.forEach((b) => add(b.tags));

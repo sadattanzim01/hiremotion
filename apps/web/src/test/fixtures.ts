@@ -15,6 +15,7 @@ export function makeBullet(id: string, text: string, itemId = "exp-1"): Bullet {
     experience_id: itemId,
     project_id: null,
     education_id: null,
+    volunteering_id: null,
   };
 }
 
@@ -39,6 +40,27 @@ export function makeExperience(
   };
 }
 
+export function makeVolunteering(
+  id: string,
+  role: string,
+  bullets: Bullet[] = [],
+): Item<"volunteering"> {
+  return {
+    ...stamp,
+    id,
+    profile_id: "p-1",
+    role,
+    organization: "Code Club",
+    location: null,
+    start_date: "2021",
+    end_date: "2022",
+    is_current: false,
+    position: 0,
+    tags: [],
+    bullets,
+  };
+}
+
 export function makeProfile(overrides: Partial<Profile> = {}): Profile {
   return {
     ...stamp,
@@ -54,6 +76,9 @@ export function makeProfile(overrides: Partial<Profile> = {}): Profile {
     projects: [],
     education: [],
     skills: [],
+    certifications: [],
+    awards: [],
+    volunteering: [],
     ...overrides,
   };
 }

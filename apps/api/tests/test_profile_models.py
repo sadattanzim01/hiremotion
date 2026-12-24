@@ -7,7 +7,17 @@ from sqlalchemy import Engine
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
-from hiremotion_api.models import Bullet, Education, Experience, Profile, Project, Skill
+from hiremotion_api.models import (
+    Award,
+    Bullet,
+    Certification,
+    Education,
+    Experience,
+    Profile,
+    Project,
+    Skill,
+    Volunteering,
+)
 
 
 def make_profile() -> Profile:
@@ -76,13 +86,24 @@ def test_deleting_a_profile_deletes_everything_under_it(engine: Engine) -> None:
         experience = add_experience(session, profile)
         project = Project(profile_id=profile.id, name="Engine")
         education = Education(profile_id=profile.id, institution="Uni")
-        session.add_all([project, education, Skill(profile_id=profile.id, name="Maths")])
+        volunteering = Volunteering(profile_id=profile.id, organization="Club", role="Tutor")
+        session.add_all(
+            [
+                project,
+                education,
+                volunteering,
+                Skill(profile_id=profile.id, name="Maths"),
+                Certification(profile_id=profile.id, name="AWS"),
+                Award(profile_id=profile.id, title="Prize"),
+            ]
+        )
         session.flush()
         session.add_all(
             [
                 Bullet(experience_id=experience.id, text="a"),
                 Bullet(project_id=project.id, text="b"),
                 Bullet(education_id=education.id, text="c"),
+                Bullet(volunteering_id=volunteering.id, text="d"),
             ]
         )
         session.commit()
@@ -93,7 +114,16 @@ def test_deleting_a_profile_deletes_everything_under_it(engine: Engine) -> None:
         session.commit()
 
     with Session(engine) as session:
-        for model in (Experience, Project, Education, Skill, Bullet):
+        for model in (
+            Experience,
+            Project,
+            Education,
+            Skill,
+            Certification,
+            Award,
+            Volunteering,
+            Bullet,
+        ):
             assert session.exec(select(model)).all() == []
 
 
@@ -114,21 +144,22 @@ def test_deleting_an_item_deletes_its_bullets(engine: Engine) -> None:
         assert [b.text for b in session.exec(select(Bullet)).all()] == ["kept"]
 
 
-@pytest.mark.parametrize("parents", [0, 2])
-def test_bullet_needs_exactly_one_parent(engine: Engine, parents: int) -> None:
+@pytest.mark.parametrize("parents", [(), ("experience", "project"), ("experience", "volunteering")])
+def test_bullet_needs_exactly_one_parent(engine: Engine, parents: tuple[str, ...]) -> None:
     with Session(engine) as session:
         profile = make_profile()
         session.add(profile)
         session.flush()
         experience = add_experience(session, profile)
         project = Project(profile_id=profile.id, name="Engine")
-        session.add(project)
+        volunteering = Volunteering(profile_id=profile.id, organization="Club", role="Tutor")
+        session.add_all([project, volunteering])
         session.flush()
+        ids = {"experience": experience.id, "project": project.id, "volunteering": volunteering.id}
 
         bullet = Bullet(text="orphan")
-        if parents == 2:
-            bullet.experience_id = experience.id
-            bullet.project_id = project.id
+        for parent in parents:
+            setattr(bullet, f"{parent}_id", ids[parent])
         session.add(bullet)
         with pytest.raises(IntegrityError, match="one_parent"):
             session.flush()
