@@ -1,0 +1,8 @@
+# The build context is apps/: send only what the image needs.
+*
+!api/pyproject.toml
+!api/src
+!workers/pyproject.toml
+!workers/uv.lock
+!workers/src
+**/__pycache__

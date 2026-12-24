@@ -1,8 +1,5 @@
 name: hiremotion
 
-# workers and latex-sandbox are under the "app" profile until the LaTeX worker exists.
-# Run them with: docker compose --profile app up
-
 x-app-env: &app-env
   DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-hiremotion}:${POSTGRES_PASSWORD:-hiremotion}@postgres:5432/${POSTGRES_DB:-hiremotion}
   REDIS_URL: redis://redis:6379/0
@@ -47,6 +44,7 @@ services:
     environment:
       <<: *app-env
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:${WEB_PORT:-3000}}
+      COMPILE_QUEUE_MAX: ${COMPILE_QUEUE_MAX:-50}
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
@@ -58,12 +56,15 @@ services:
         condition: service_healthy
 
   workers:
-    profiles: [app]
-    build: ../apps/workers
+    build:
+      # The workers install the api package, so the context is apps/.
+      context: ../apps
+      dockerfile: workers/Dockerfile
     restart: unless-stopped
     environment:
       <<: *app-env
       LATEX_SANDBOX_URL: http://latex-sandbox:8080
+      COMPILE_RETENTION_HOURS: ${COMPILE_RETENTION_HOURS:-24}
     volumes:
       - hiremotion-files:/data/files
     networks: [default, sandbox]
@@ -78,7 +79,6 @@ services:
   # Compiles untrusted LaTeX. See docker/latex-sandbox/README.md.
   # Hardening here must match docker/latex-sandbox/run-tests.sh.
   latex-sandbox:
-    profiles: [app]
     build: ./latex-sandbox
     restart: unless-stopped
     read_only: true

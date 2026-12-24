@@ -58,6 +58,57 @@ export interface paths {
         patch: operations["update_certification"];
         trace?: never;
     };
+    "/compile-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Compile Job */
+        post: operations["create_compile_job"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compile-jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Compile Job */
+        get: operations["read_compile_job"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/compile-jobs/{job_id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Compile Job Pdf */
+        get: operations["read_compile_job_pdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/custom-items/{item_id}": {
         parameters: {
             query?: never;
@@ -813,6 +864,14 @@ export interface components {
             /** Title */
             title?: string;
         };
+        /**
+         * Base64File
+         * @description A binary file, such as an image.
+         */
+        Base64File: {
+            /** Base64 */
+            base64: string;
+        };
         /** BulletCreate */
         BulletCreate: {
             /**
@@ -949,6 +1008,63 @@ export interface components {
             tags?: string[];
             /** Url */
             url?: string | null;
+        };
+        /** CompileError */
+        CompileError: {
+            code: components["schemas"]["ErrorCode"];
+            /**
+             * Errors
+             * @default []
+             */
+            errors?: components["schemas"]["LatexError"][];
+            /**
+             * Log
+             * @description Tail of the TeX log
+             * @default
+             */
+            log?: string;
+            /** Message */
+            message: string;
+            /**
+             * Output
+             * @description Tail of Tectonic's own messages
+             * @default
+             */
+            output?: string;
+        };
+        /** CompileJobRead */
+        CompileJobRead: {
+            error?: components["schemas"]["CompileError"] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Pdf Url
+             * @description Set once the job has succeeded
+             */
+            pdf_url?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed";
+        };
+        /**
+         * CompileRequest
+         * @description The sandbox's own request format: text files as strings, binary files as base64.
+         */
+        CompileRequest: {
+            /** Files */
+            files: {
+                [key: string]: string | components["schemas"]["Base64File"];
+            };
+            /**
+             * Main
+             * @default main.tex
+             */
+            main?: string;
         };
         /** CustomItemCreate */
         CustomItemCreate: {
@@ -1193,6 +1309,11 @@ export interface components {
             /** Tags */
             tags?: string[];
         };
+        /**
+         * ErrorCode
+         * @enum {string}
+         */
+        ErrorCode: "compile_failed" | "timeout" | "output_too_large" | "too_large" | "busy" | "sandbox_unavailable" | "internal";
         /** ExperienceCreate */
         ExperienceCreate: {
             /** Company */
@@ -1296,6 +1417,18 @@ export interface components {
             status: "ok";
             /** Version */
             version: string;
+        };
+        /**
+         * LatexError
+         * @description One error from the TeX output, located when the log says where.
+         */
+        LatexError: {
+            /** File */
+            file?: string | null;
+            /** Line */
+            line?: number | null;
+            /** Message */
+            message: string;
         };
         /** Link */
         Link: {
@@ -1914,6 +2047,143 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    create_compile_job: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompileRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompileJobRead"];
+                };
+            };
+            /** @description Too many files or too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description queue_full or queue_unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_compile_job: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompileJobRead"];
+                };
+            };
+            /** @description Unknown or expired job */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description queue_full or queue_unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_compile_job_pdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+            /** @description Unknown or expired job, or the job has no PDF */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description queue_full or queue_unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -13,6 +13,11 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     storage_backend: str = "local"
     files_dir: Path = Path("./data/files")
+    # Compile jobs waiting, running or waiting to retry; more are refused with 503 queue_full.
+    compile_queue_max: int = Field(50, ge=1)
+    # Request limits, checked before a job is queued. Keep them within the sandbox's own.
+    compile_max_files: int = Field(100, ge=1)
+    compile_max_request_mb: int = Field(16, ge=1)
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 
