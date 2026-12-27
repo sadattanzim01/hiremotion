@@ -57,11 +57,11 @@ def test_fake_sandbox(client: TestClient, config: WorkerConfig, deps: Deps) -> N
 
 @pytest.fixture
 def real_deps(config: WorkerConfig) -> Deps:
-    if SANDBOX_URL is None:
-        pytest.skip("TEST_LATEX_SANDBOX_URL is not set")
+    assert SANDBOX_URL is not None
     return make_deps(config.model_copy(update={"latex_sandbox_url": SANDBOX_URL}))
 
 
+@pytest.mark.real_sandbox
 def test_real_sandbox_compiles(client: TestClient, config: WorkerConfig, real_deps: Deps) -> None:
     job = compile_through_api(client, config, real_deps, GOOD)
 
@@ -72,6 +72,7 @@ def test_real_sandbox_compiles(client: TestClient, config: WorkerConfig, real_de
     assert list((config.files_dir / "compiles").glob("*.pdf"))
 
 
+@pytest.mark.real_sandbox
 def test_real_sandbox_reports_errors(
     client: TestClient, config: WorkerConfig, real_deps: Deps
 ) -> None:

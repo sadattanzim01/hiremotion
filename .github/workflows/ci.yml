@@ -89,7 +89,8 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
-      - run: uv run pytest
+      # The latex-sandbox job runs the real_sandbox tests against the built image.
+      - run: uv run pytest -m "not real_sandbox"
 
   web:
     runs-on: ubuntu-latest
