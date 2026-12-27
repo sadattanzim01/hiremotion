@@ -13,6 +13,7 @@ class Response:
     content_type: str
     job: str | None
     body: bytes
+    version: str | None = None
 
     def json(self) -> dict[str, Any]:
         data: dict[str, Any] = json.loads(self.body)
@@ -33,6 +34,7 @@ def send(url: str, data: bytes | None = None) -> Response:
                 resp.headers["Content-Type"],
                 resp.headers["X-Sandbox-Job"],
                 resp.read(),
+                resp.headers["X-Sandbox-Version"],
             )
     except urllib.error.HTTPError as err:
         return Response(

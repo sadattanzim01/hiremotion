@@ -28,6 +28,19 @@ updates:
       api-minor-patch:
         update-types: [minor, patch]
 
+  - package-ecosystem: uv
+    directory: /apps/workers
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(deps)
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      workers-minor-patch:
+        update-types: [minor, patch]
+
   # Dependabot handles pnpm through the npm ecosystem.
   - package-ecosystem: npm
     directory: /apps/web

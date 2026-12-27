@@ -50,8 +50,14 @@ ENV PATH="/app/.venv/bin:$PATH"
 CMD ["pytest"]
 
 FROM python:3.12-slim
+ARG TECTONIC_VERSION
 ARG TECTONIC_BUNDLE_URL
-ENV TECTONIC_BUNDLE_URL=$TECTONIC_BUNDLE_URL PYTHONUNBUFFERED=1
+ARG TECTONIC_BUNDLE_DIGEST
+# The version and digest are reported by /health and on each PDF, for cache keys.
+ENV TECTONIC_VERSION=$TECTONIC_VERSION \
+    TECTONIC_BUNDLE_URL=$TECTONIC_BUNDLE_URL \
+    TECTONIC_BUNDLE_DIGEST=$TECTONIC_BUNDLE_DIGEST \
+    PYTHONUNBUFFERED=1
 COPY --from=jail /jail /jail
 COPY server.py /app/server.py
 # Runs as root to chroot and switch each compile to an unprivileged per-slot uid.

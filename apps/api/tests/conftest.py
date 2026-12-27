@@ -3,6 +3,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+import redis
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
@@ -16,6 +17,8 @@ API_DIR = Path(__file__).resolve().parents[1]
 
 # Optional Postgres for database tests. Its schema is wiped, so the name must end in _test.
 POSTGRES_URL = os.environ.get("TEST_POSTGRES_URL")
+# Optional Redis for queue tests. Its database is wiped.
+REDIS_URL = os.environ.get("TEST_REDIS_URL")
 
 
 @pytest.fixture
@@ -77,3 +80,19 @@ def api_client(engine: Engine, db_url: str, tmp_path: Path) -> Iterator[TestClie
     settings = Settings(_env_file=None, database_url=db_url, files_dir=tmp_path / "files")
     with TestClient(create_app(settings)) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def anyio_backend() -> str:
+    return "asyncio"
+
+
+@pytest.fixture
+def redis_url() -> str:
+    """An empty Redis database, when TEST_REDIS_URL is set."""
+    if REDIS_URL is None:
+        pytest.skip("TEST_REDIS_URL is not set")
+    client = redis.Redis.from_url(REDIS_URL)
+    client.flushdb()
+    client.close()
+    return REDIS_URL

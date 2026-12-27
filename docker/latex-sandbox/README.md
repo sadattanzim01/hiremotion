@@ -23,7 +23,7 @@ Relative paths in `\input`, `\includegraphics` and similar resolve from the fold
 
 ## API
 
-`GET /health` returns `{"status": "ok"}`.
+`GET /health` returns `{"status": "ok", "version", "tectonic", "bundle_digest"}`. `version` is `<tectonic>+<bundle_digest>`: it changes whenever compile output can, so callers put it in cache keys. Both values come from the build args in the `Dockerfile`.
 
 `POST /compile` with JSON:
 
@@ -41,7 +41,7 @@ Paths are relative, made of letters, digits, `.`, `-` and `_`, with no `.` or `.
 
 | Status | Body |
 | --- | --- |
-| 200 | the PDF (`application/pdf`) |
+| 200 | the PDF (`application/pdf`), with the sandbox version in `X-Sandbox-Version` |
 | 400 | `{error: "bad_request", detail}` |
 | 413 | `{error: "too_large", detail}`: request body or file count over the limit |
 | 422 | `{error: "compile_failed" \| "output_too_large", log, output}`: TeX log tail and Tectonic's messages |
