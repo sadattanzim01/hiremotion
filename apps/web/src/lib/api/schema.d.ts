@@ -739,6 +739,40 @@ export interface paths {
         patch: operations["update_skill"];
         trace?: never;
     };
+    "/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Templates */
+        get: operations["list_templates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/{template_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Template */
+        get: operations["read_template"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/volunteering/{item_id}": {
         parameters: {
             query?: never;
@@ -1419,6 +1453,24 @@ export interface components {
             version: string;
         };
         /**
+         * Labels
+         * @description Words the renderer puts into dates, so a template can change or translate them.
+         */
+        Labels: {
+            /**
+             * Date Separator
+             * @default --
+             */
+            date_separator?: string;
+            /** Months */
+            months?: string[];
+            /**
+             * Present
+             * @default Present
+             */
+            present?: string;
+        };
+        /**
          * LatexError
          * @description One error from the TeX output, located when the log says where.
          */
@@ -1436,6 +1488,56 @@ export interface components {
             label: string;
             /** Url */
             url: string;
+        };
+        /** Manifest */
+        Manifest: {
+            /** Author */
+            author: string;
+            /** Description */
+            description?: string | null;
+            /**
+             * Fonts
+             * @default []
+             */
+            fonts?: string[];
+            /**
+             * Id
+             * @description Must match the template's folder name
+             */
+            id: string;
+            /** Industry */
+            industry: string;
+            labels?: components["schemas"]["Labels"];
+            /**
+             * Main
+             * @description The .tex file to render and compile
+             * @default template.tex
+             */
+            main?: string;
+            /** Name */
+            name: string;
+            /** Page Limit */
+            page_limit?: number | null;
+            /**
+             * Section Titles
+             * @description Headings for built-in sections; custom ones keep theirs
+             */
+            section_titles?: {
+                [key: string]: string;
+            };
+            /**
+             * Supported Sections
+             * @description Sections the template renders, in their default order
+             */
+            supported_sections: ("summary" | "experience" | "projects" | "education" | "skills" | "certifications" | "awards" | "volunteering" | "custom")[];
+            /**
+             * Type
+             * @default resume
+             * @enum {string}
+             */
+            type?: "resume" | "cover_letter";
+            /** Version */
+            version: string;
         };
         /**
          * Order
@@ -1704,6 +1806,20 @@ export interface components {
             name?: string;
             /** Tags */
             tags?: string[];
+        };
+        /** TemplateList */
+        TemplateList: {
+            /** Errors */
+            errors: components["schemas"]["TemplateLoadError"][];
+            /** Templates */
+            templates: components["schemas"]["Manifest"][];
+        };
+        /** TemplateLoadError */
+        TemplateLoadError: {
+            /** Folder */
+            folder: string;
+            /** Message */
+            message: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -4288,6 +4404,64 @@ export interface operations {
                 };
             };
             /** @description Not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_templates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateList"];
+                };
+            };
+        };
+    };
+    read_template: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                template_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Manifest"];
+                };
+            };
+            /** @description Unknown template */
             404: {
                 headers: {
                     [name: string]: unknown;

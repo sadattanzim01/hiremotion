@@ -5,6 +5,9 @@ from typing import Annotated, Literal
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
+# packages/templates in a source checkout. Docker sets TEMPLATES_DIR instead.
+REPO_TEMPLATES_DIR = Path(__file__).resolve().parents[4] / "packages" / "templates"
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
@@ -13,6 +16,7 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     storage_backend: str = "local"
     files_dir: Path = Path("./data/files")
+    templates_dir: Path = REPO_TEMPLATES_DIR
     # Compile jobs waiting, running or waiting to retry; more are refused with 503 queue_full.
     compile_queue_max: int = Field(50, ge=1)
     # Request limits, checked before a job is queued. Keep them within the sandbox's own.

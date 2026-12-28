@@ -10,8 +10,11 @@ from hiremotion_api import __version__
 from hiremotion_api.config import Settings, get_settings
 from hiremotion_api.db import make_engine
 from hiremotion_api.latex.queue import ArqCompileQueue
-from hiremotion_api.routes import compile_jobs, health, profile_items, profiles
+from hiremotion_api.routes import compile_jobs, health, profile_items, profiles, templates
 from hiremotion_api.storage import make_storage
+from hiremotion_api.templates import TemplateLibrary
+
+log = logging.getLogger(__name__)
 
 
 def operation_id(route: APIRoute) -> str:
@@ -26,6 +29,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.engine = make_engine(settings.database_url)
+        for error in app.state.templates.scan()[1]:
+            log.warning("template %s not loaded: %s", error.folder, error.message)
         yield
         app.state.engine.dispose()
         await app.state.compile_queue.close()
@@ -39,6 +44,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.storage = make_storage(settings)
     app.state.compile_queue = ArqCompileQueue(settings.redis_url, settings.compile_queue_max)
+    app.state.templates = TemplateLibrary(settings.templates_dir)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -50,6 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(profiles.router)
     app.include_router(profile_items.router)
     app.include_router(compile_jobs.router)
+    app.include_router(templates.router)
     return app
 
 
