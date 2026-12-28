@@ -14,11 +14,29 @@ from hiremotion_workers.sandbox import SandboxClient
 # Optional services. The Redis database is wiped.
 REDIS_URL = os.environ.get("TEST_REDIS_URL")
 SANDBOX_URL = os.environ.get("TEST_LATEX_SANDBOX_URL")
+IN_CI = os.environ.get("CI", "").lower() in ("true", "1")
 
 VERSION = "0.17.0+abc"
 PDF = b"%PDF-1.5 test"
 
 Handler = Callable[[httpx2.Request], httpx2.Response]
+
+
+def pytest_runtest_setup(item: pytest.Item) -> None:
+    # In CI a missing service must fail these tests, not quietly skip them.
+    if item.get_closest_marker("real_sandbox") is None:
+        return
+    missing = [
+        name
+        for name, value in (("TEST_REDIS_URL", REDIS_URL), ("TEST_LATEX_SANDBOX_URL", SANDBOX_URL))
+        if value is None
+    ]
+    if not missing:
+        return
+    reason = f"{', '.join(missing)} not set"
+    if IN_CI:
+        pytest.fail(f"{reason}; real-sandbox tests must run in CI", pytrace=False)
+    pytest.skip(reason)
 
 
 @pytest.fixture

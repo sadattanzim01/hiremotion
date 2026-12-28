@@ -44,6 +44,9 @@ files = ["src", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+addopts = "-ra --strict-markers"
+markers = [
+    "real_sandbox: needs TEST_REDIS_URL and TEST_LATEX_SANDBOX_URL; fails instead of skipping when CI is set",
+]
 # arq's own shutdown calls a redis method that redis 5 deprecates.
 filterwarnings = ["ignore:Call to deprecated close:DeprecationWarning:arq.worker"]
