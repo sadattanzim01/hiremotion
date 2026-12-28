@@ -45,10 +45,13 @@ services:
       <<: *app-env
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:${WEB_PORT:-3000}}
       COMPILE_QUEUE_MAX: ${COMPILE_QUEUE_MAX:-50}
+      TEMPLATES_DIR: /app/templates
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
       - hiremotion-files:/data/files
+      # Edit templates on disk; changes show up without a rebuild.
+      - ../packages/templates:/app/templates:ro
     depends_on:
       postgres:
         condition: service_healthy
