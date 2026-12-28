@@ -1692,6 +1692,31 @@
         "title": "Health",
         "type": "object"
       },
+      "Labels": {
+        "additionalProperties": false,
+        "description": "Words the renderer puts into dates, so a template can change or translate them.",
+        "properties": {
+          "date_separator": {
+            "default": " -- ",
+            "title": "Date Separator",
+            "type": "string"
+          },
+          "months": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "present": {
+            "default": "Present",
+            "title": "Present",
+            "type": "string"
+          }
+        },
+        "title": "Labels",
+        "type": "object"
+      },
       "LatexError": {
         "description": "One error from the TeX output, located when the log says where.",
         "properties": {
@@ -1744,6 +1769,137 @@
           "url"
         ],
         "title": "Link",
+        "type": "object"
+      },
+      "Manifest": {
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "minLength": 1,
+            "title": "Author",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "fonts": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Fonts",
+            "type": "array"
+          },
+          "id": {
+            "description": "Must match the template's folder name",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "industry": {
+            "minLength": 1,
+            "title": "Industry",
+            "type": "string"
+          },
+          "labels": {
+            "$ref": "#/components/schemas/Labels"
+          },
+          "main": {
+            "default": "template.tex",
+            "description": "The .tex file to render and compile",
+            "title": "Main",
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "page_limit": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Limit"
+          },
+          "section_titles": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Headings for built-in sections; custom ones keep theirs",
+            "propertyNames": {
+              "enum": [
+                "summary",
+                "experience",
+                "projects",
+                "education",
+                "skills",
+                "certifications",
+                "awards",
+                "volunteering",
+                "custom"
+              ]
+            },
+            "title": "Section Titles",
+            "type": "object"
+          },
+          "supported_sections": {
+            "description": "Sections the template renders, in their default order",
+            "items": {
+              "enum": [
+                "summary",
+                "experience",
+                "projects",
+                "education",
+                "skills",
+                "certifications",
+                "awards",
+                "volunteering",
+                "custom"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Supported Sections",
+            "type": "array"
+          },
+          "type": {
+            "default": "resume",
+            "enum": [
+              "resume",
+              "cover_letter"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^\\d+\\.\\d+\\.\\d+$",
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "industry",
+          "author",
+          "version",
+          "supported_sections"
+        ],
+        "title": "Manifest",
         "type": "object"
       },
       "Order": {
@@ -2534,6 +2690,48 @@
           }
         },
         "title": "SkillUpdate",
+        "type": "object"
+      },
+      "TemplateList": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateLoadError"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/Manifest"
+            },
+            "title": "Templates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "templates",
+          "errors"
+        ],
+        "title": "TemplateList",
+        "type": "object"
+      },
+      "TemplateLoadError": {
+        "properties": {
+          "folder": {
+            "title": "Folder",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "folder",
+          "message"
+        ],
+        "title": "TemplateLoadError",
         "type": "object"
       },
       "ValidationError": {
@@ -6028,6 +6226,72 @@
         "tags": [
           "profile",
           "profile"
+        ]
+      }
+    },
+    "/templates": {
+      "get": {
+        "operationId": "list_templates",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Templates",
+        "tags": [
+          "templates"
+        ]
+      }
+    },
+    "/templates/{template_id}": {
+      "get": {
+        "operationId": "read_template",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "title": "Template Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Manifest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Unknown template"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Read Template",
+        "tags": [
+          "templates"
         ]
       }
     },
