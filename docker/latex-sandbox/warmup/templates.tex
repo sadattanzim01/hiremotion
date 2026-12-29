@@ -1,0 +1,31 @@
+% Caches the fonts and packages the starter templates in packages/templates use.
+% Each font is loaded by file name (the jail has no system fonts) and used in every
+% style, so all four files of each family are cached.
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage{lastpage}
+\newfontfamily\sourcesans{SourceSansPro}[
+  Extension=.otf, UprightFont=*-Regular, BoldFont=*-Semibold,
+  ItalicFont=*-RegularIt, BoldItalicFont=*-SemiboldIt]
+\newfontfamily\sourcesansbold{SourceSansPro-Bold.otf}
+\newfontfamily\lato{Lato}[
+  Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\newfontfamily\termes{texgyretermes}[
+  Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\newfontfamily\pagella{texgyrepagella}[
+  Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\newfontfamily\heros{texgyreheros}[
+  Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\newcommand\styles{Aa \textbf{Bb} \textit{Cc} \textbf{\textit{Dd}} \textsc{Ee}}
+\begin{document}
+{\sourcesans\styles} {\sourcesansbold Bold}
+{\lato\styles}
+{\termes\styles}
+{\pagella\styles}
+{\heros\styles}
+Page \thepage{} of \pageref{LastPage}
+\end{document}

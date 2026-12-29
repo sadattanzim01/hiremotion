@@ -17,7 +17,7 @@ Tectonic's `--untrusted` alone is not enough: it still reads absolute paths like
 
 ## Packages
 
-The image has no network at run time. TeX packages and fonts are cached at build time by compiling every file in `warmup/`. If a template needs a package that fails with "not found", add a small document using it to `warmup/` and rebuild. The bundle URL and its content digest are pinned in the `Dockerfile`; the build fails if the digest changes.
+The image has no network at run time. TeX packages and fonts are cached at build time by compiling every file in `warmup/`; `warmup/templates.tex` covers the fonts and packages of the starter templates. The jail has no system fonts, so templates load fonts by file name through fontspec (e.g. `\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, ...]`). If a template needs a package that fails with "not found", add a small document using it to `warmup/` and rebuild. The bundle URL and its content digest are pinned in the `Dockerfile`; the build fails if the digest changes.
 
 Relative paths in `\input`, `\includegraphics` and similar resolve from the folder of the main file.
 
