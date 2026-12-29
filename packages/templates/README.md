@@ -13,7 +13,50 @@ my-template/
 ```
 
 Folders and files whose names start with `.` and symlinks are ignored. Folders
-starting with `_` are ignored too, for drafts.
+starting with `_` are ignored too, for drafts. `_sample/profile.json` is the
+fictional profile used for previews and compile checks.
+
+## Starter templates
+
+| id | For | Font | Pages |
+| --- | --- | --- | --- |
+| `tech` | Software and tech roles: compact, skills near the top | Source Sans Pro | 1 |
+
+Every starter template is original work written for HireMotion. None is
+adapted from an existing Overleaf, GitHub or other template. Contributions
+must be original too, or carry a license compatible with AGPL-3.0 and say
+where they came from.
+
+## Previews and checks
+
+With the LaTeX sandbox running on `localhost:8080`:
+
+```
+cd apps/api && uv run python scripts/template_previews.py --write-previews [id ...]
+```
+
+This compiles each template with the sample profile, fails if the PDF has more
+pages than `page_limit`, and fails unless the PDF's text layer holds the name,
+email, every section title (custom ones included) and a bullet in reading
+order, which is what an applicant tracking system reads. With
+`--write-previews` it writes page 1 to `preview.png`, which must stay well
+under the 500 KB file limit.
+
+## Fonts
+
+The sandbox has no network and no system fonts. Load fonts from the TeX bundle
+by file name through fontspec:
+
+```latex
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular,
+  BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+```
+
+A font or package the sandbox has not cached fails with "not found": add it to
+`docker/latex-sandbox/warmup/` and rebuild the image.
+
+Icons, such as fontawesome5's, may decorate contact details but never replace
+them: print the email, phone and links as text, so a parser can read them.
 
 ## manifest.json
 

@@ -1,0 +1,23 @@
+{
+  "id": "tech",
+  "name": "Tech",
+  "type": "resume",
+  "industry": "tech",
+  "description": "One column, compact, accent-colored headings and an icon contact line. Skills near the top.",
+  "author": "HireMotion",
+  "version": "1.0.0",
+  "page_limit": 1,
+  "supported_sections": [
+    "summary",
+    "skills",
+    "experience",
+    "projects",
+    "education",
+    "certifications",
+    "awards",
+    "volunteering",
+    "custom"
+  ],
+  "fonts": ["Source Sans Pro"],
+  "main": "template.tex"
+}
