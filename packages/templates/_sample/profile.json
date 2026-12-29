@@ -1,0 +1,119 @@
+{
+  "full_name": "Zoë Okafor-Lindqvist",
+  "headline": "Software Engineer",
+  "email": "zoe@example.com",
+  "phone": "+1 (555) 010-4477",
+  "location": "Toronto, ON",
+  "summary": "Backend engineer with 5 years building data-heavy services in Python and Go. Cut infrastructure costs by 30% & led a 4-person team through a zero-downtime database migration.",
+  "links": [
+    { "label": "GitHub", "url": "https://github.com/example" },
+    { "label": "Portfolio", "url": "https://example.com/zoe" }
+  ],
+  "experiences": [
+    {
+      "company": "Northwind Analytics",
+      "title": "Senior Software Engineer",
+      "location": "Toronto, ON",
+      "start_date": "2023-03",
+      "is_current": true,
+      "bullets": [
+        "Led the move of 40 TB of event data from MySQL to PostgreSQL with no downtime, using dual writes and a staged cutover.",
+        "Cut monthly cloud spend by 30% by rightsizing clusters and replacing a polling pipeline with event-driven jobs.",
+        "Mentored 4 engineers; introduced design reviews that halved post-release incidents."
+      ]
+    },
+    {
+      "company": "Lumen Health Systems",
+      "title": "Software Engineer",
+      "location": "Ottawa, ON",
+      "start_date": "2021-06",
+      "end_date": "2023-02",
+      "bullets": [
+        "Built a FHIR-compliant REST API in Go serving 2M requests/day at p99 < 120 ms.",
+        "Wrote the C# & Python SDKs used by 12 partner clinics."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "tinyqueue",
+      "role": "Author",
+      "url": "https://github.com/example/tinyqueue",
+      "start_date": "2022",
+      "bullets": [
+        "Redis-backed job queue for Python with retries and rate limits; 1.2k stars on GitHub.",
+        "Benchmarked at 50% lower latency than the closest alternative."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "University of Waterloo",
+      "degree": "BSc",
+      "field_of_study": "Computer Science",
+      "location": "Waterloo, ON",
+      "grade": "GPA 3.8/4.0",
+      "start_date": "2017-09",
+      "end_date": "2021-04",
+      "bullets": ["Teaching assistant for Algorithms and Data Structures (CS 341)."]
+    }
+  ],
+  "skills": [
+    { "name": "Python", "category": "Languages" },
+    { "name": "Go", "category": "Languages" },
+    { "name": "SQL", "category": "Languages" },
+    { "name": "C#", "category": "Languages" },
+    { "name": "PostgreSQL", "category": "Data" },
+    { "name": "Redis", "category": "Data" },
+    { "name": "Kafka", "category": "Data" },
+    { "name": "Docker", "category": "Tools" },
+    { "name": "Kubernetes", "category": "Tools" },
+    { "name": "Terraform", "category": "Tools" }
+  ],
+  "certifications": [
+    {
+      "name": "AWS Certified Solutions Architect – Associate",
+      "issuer": "Amazon Web Services",
+      "issue_date": "2024-02",
+      "expiry_date": "2027-02"
+    }
+  ],
+  "awards": [
+    {
+      "title": "Engineering Excellence Award",
+      "issuer": "Northwind Analytics",
+      "date": "2024-12",
+      "description": "One of 3 engineers recognized company-wide for the database migration."
+    }
+  ],
+  "volunteering": [
+    {
+      "organization": "Code Club Toronto",
+      "role": "Mentor",
+      "location": "Toronto, ON",
+      "start_date": "2022-01",
+      "is_current": true,
+      "bullets": ["Teach weekly Python sessions to 15 high-school students."]
+    }
+  ],
+  "custom_sections": [
+    {
+      "title": "Publications",
+      "items": [
+        {
+          "title": "Zero-Downtime Migrations at Scale",
+          "subtitle": "PyCon Canada",
+          "start_date": "2024-11",
+          "url": "https://example.com/talks/migrations"
+        }
+      ]
+    },
+    {
+      "title": "Languages",
+      "items": [
+        { "title": "English", "subtitle": "Native" },
+        { "title": "French", "subtitle": "Professional working proficiency" }
+      ]
+    }
+  ]
+}
