@@ -21,6 +21,7 @@ dev = [
     "ruff>=0.8",
     "mypy>=1.13",
     "httpx2>=2.18.1",
+    "pypdfium2>=5.16.1",
 ]
 
 [build-system]
@@ -33,7 +34,7 @@ packages = ["src/hiremotion_api"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "tests"]
+src = ["src", "tests", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "N", "ASYNC"]
@@ -42,7 +43,12 @@ select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "N", "ASYNC"]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["src", "tests", "migrations"]
+files = ["src", "tests", "migrations", "scripts"]
+
+[[tool.mypy.overrides]]
+# Ships no type information.
+module = ["pypdfium2", "pypdfium2.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
