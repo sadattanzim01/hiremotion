@@ -1,8 +1,9 @@
 """Compile every template with the sample profile and check the PDFs; optionally write previews.
 
-For each template: render the sample profile, compile it in the LaTeX sandbox, fail if it
-has more pages than the manifest's page_limit, and fail if the PDF's text layer does not
-hold the name, email, every section title and a bullet in reading order (what an ATS parses).
+For each template and each of its presets: render the sample profile, compile it in the
+LaTeX sandbox, fail if it has more pages than the manifest's page_limit, and fail if the PDF's
+text layer does not hold the name, email, every section title and a bullet in reading order
+(what an ATS parses). Previews are drawn from the default preset.
 
     uv run python scripts/template_previews.py [--write-previews] [template-id ...]
 
@@ -23,7 +24,13 @@ from pathlib import Path
 
 import pypdfium2 as pdfium
 
-from hiremotion_api.templates import Template, TemplateLibrary, build_context, render_template
+from hiremotion_api.templates import (
+    RenderOptions,
+    Template,
+    TemplateLibrary,
+    build_context,
+    render_template,
+)
 from hiremotion_api.templates.context import TemplateContext
 from hiremotion_api.templates.sample import load_sample_profile
 
@@ -31,6 +38,8 @@ REPO = Path(__file__).resolve().parents[3]
 TEMPLATES_DIR = REPO / "packages" / "templates"
 SAMPLE = TEMPLATES_DIR / "_sample" / "profile.json"
 PREVIEW_WIDTH = 900
+# Well under the 500 KB pre-commit file limit.
+PREVIEW_MAX_BYTES = 300 * 1024
 TIMEOUT_SECONDS = 120
 
 
@@ -136,9 +145,11 @@ def first_page_png(pdf: pdfium.PdfDocument) -> bytes:
         page.close()
 
 
-def check_template(template: Template, sandbox_url: str, write_preview: bool) -> str:
+def check_preset(
+    template: Template, preset: str | None, sandbox_url: str, write_preview: bool
+) -> str:
     manifest = template.manifest
-    context = build_context(load_sample_profile(SAMPLE), manifest)
+    context = build_context(load_sample_profile(SAMPLE), manifest, RenderOptions(preset=preset))
     request = render_template(template, context)
     pdf_bytes = compile_pdf(sandbox_url, request.model_dump_json().encode())
     with open_pdf(pdf_bytes) as pdf:
@@ -149,9 +160,27 @@ def check_template(template: Template, sandbox_url: str, write_preview: bool) ->
         note = f"{pages} page(s), text layer ok"
         if write_preview:
             image = first_page_png(pdf)
+            if len(image) > PREVIEW_MAX_BYTES:
+                raise CheckError(f"preview.png is {len(image) // 1024} KB, over 300 KB")
             (template.folder / "preview.png").write_bytes(image)
             note += f", preview.png {len(image) // 1024} KB"
     return note
+
+
+def check_template(template: Template, sandbox_url: str, write_previews: bool) -> list[str]:
+    """One line per preset, the default first; the preview comes from the default."""
+    manifest = template.manifest
+    default = manifest.default_preset
+    presets: list[str | None] = [default, *(p for p in manifest.presets if p != default)]
+    lines = []
+    for preset in presets:
+        label = f"{manifest.id}[{preset}]" if preset else manifest.id
+        try:
+            note = check_preset(template, preset, sandbox_url, write_previews and preset == default)
+        except Exception as exc:
+            raise CheckError(f"{label}: {exc}") from exc
+        lines.append(f"{label}: {note}")
+    return lines
 
 
 def main() -> int:
@@ -180,8 +209,11 @@ def main() -> int:
         if wanted and template.manifest.id not in wanted:
             continue
         try:
-            note = check_template(template, args.sandbox_url, args.write_previews)
-            print(f"ok   {template.manifest.id}: {note}")
+            for line in check_template(template, args.sandbox_url, args.write_previews):
+                print(f"ok   {line}")
+        except CheckError as exc:
+            print(f"FAIL {exc}")
+            failed = True
         except Exception as exc:
             print(f"FAIL {template.manifest.id}: {exc}")
             failed = True
