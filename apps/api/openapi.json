@@ -1779,6 +1779,19 @@
             "title": "Author",
             "type": "string"
           },
+          "default_preset": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Used when no preset is chosen; required when there are presets",
+            "title": "Default Preset"
+          },
           "description": {
             "anyOf": [
               {
@@ -1823,6 +1836,27 @@
             "title": "Name",
             "type": "string"
           },
+          "options": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "description": "Template settings, read as << options.name >>",
+            "title": "Options",
+            "type": "object"
+          },
           "page_limit": {
             "anyOf": [
               {
@@ -1834,6 +1868,15 @@
               }
             ],
             "title": "Page Limit"
+          },
+          "presets": {
+            "patternProperties": {
+              "^[a-z0-9][a-z0-9-]{0,62}$": {
+                "$ref": "#/components/schemas/Preset"
+              }
+            },
+            "title": "Presets",
+            "type": "object"
           },
           "section_titles": {
             "additionalProperties": {
@@ -1918,6 +1961,65 @@
           "ids"
         ],
         "title": "Order",
+        "type": "object"
+      },
+      "Preset": {
+        "additionalProperties": false,
+        "description": "A named section layout, such as \"new-grad\" or \"experienced\".",
+        "properties": {
+          "hidden": {
+            "default": [],
+            "items": {
+              "enum": [
+                "summary",
+                "experience",
+                "projects",
+                "education",
+                "skills",
+                "certifications",
+                "awards",
+                "volunteering",
+                "custom"
+              ],
+              "type": "string"
+            },
+            "title": "Hidden",
+            "type": "array"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "order": {
+            "description": "Sections first, in this order; 'custom' places every custom section. Unlisted sections follow in supported_sections order, custom ones in profile order.",
+            "items": {
+              "enum": [
+                "summary",
+                "experience",
+                "projects",
+                "education",
+                "skills",
+                "certifications",
+                "awards",
+                "volunteering",
+                "custom"
+              ],
+              "type": "string"
+            },
+            "title": "Order",
+            "type": "array"
+          },
+          "show_summary": {
+            "default": true,
+            "title": "Show Summary",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "Preset",
         "type": "object"
       },
       "ProfileCreate": {

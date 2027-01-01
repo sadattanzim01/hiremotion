@@ -1493,6 +1493,11 @@ export interface components {
         Manifest: {
             /** Author */
             author: string;
+            /**
+             * Default Preset
+             * @description Used when no preset is chosen; required when there are presets
+             */
+            default_preset?: string | null;
             /** Description */
             description?: string | null;
             /**
@@ -1516,8 +1521,19 @@ export interface components {
             main?: string;
             /** Name */
             name: string;
+            /**
+             * Options
+             * @description Template settings, read as << options.name >>
+             */
+            options?: {
+                [key: string]: string | number | boolean;
+            };
             /** Page Limit */
             page_limit?: number | null;
+            /** Presets */
+            presets?: {
+                [key: string]: components["schemas"]["Preset"];
+            };
             /**
              * Section Titles
              * @description Headings for built-in sections; custom ones keep theirs
@@ -1546,6 +1562,29 @@ export interface components {
         Order: {
             /** Ids */
             ids: string[];
+        };
+        /**
+         * Preset
+         * @description A named section layout, such as "new-grad" or "experienced".
+         */
+        Preset: {
+            /**
+             * Hidden
+             * @default []
+             */
+            hidden?: ("summary" | "experience" | "projects" | "education" | "skills" | "certifications" | "awards" | "volunteering" | "custom")[];
+            /** Name */
+            name: string;
+            /**
+             * Order
+             * @description Sections first, in this order; 'custom' places every custom section. Unlisted sections follow in supported_sections order, custom ones in profile order.
+             */
+            order?: ("summary" | "experience" | "projects" | "education" | "skills" | "certifications" | "awards" | "volunteering" | "custom")[];
+            /**
+             * Show Summary
+             * @default true
+             */
+            show_summary?: boolean;
         };
         /** ProfileCreate */
         ProfileCreate: {
