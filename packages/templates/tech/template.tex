@@ -1,0 +1,95 @@
+<# Tech: one column, compact, accent-colored headings. Original HireMotion template. #>
+\documentclass[10pt]{article}
+\usepackage[letterpaper, margin=0.6in]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{fontawesome5}
+\usepackage[hidelinks]{hyperref}
+
+<# Loaded by file name: the sandbox has no system fonts. #>
+\setmainfont{SourceSansPro}[
+  Extension=.otf, UprightFont=*-Regular, BoldFont=*-Semibold,
+  ItalicFont=*-RegularIt, BoldItalicFont=*-SemiboldIt]
+\newfontfamily\namefont{SourceSansPro-Bold.otf}
+
+<# Black by default; set options.accent_color in manifest.json for colour. #>
+\definecolor{accent}{HTML}{<< options.accent_color >>}
+\definecolor{muted}{HTML}{555555}
+
+\hypersetup{pdftitle={<< profile.full_name >>}, pdfauthor={<< profile.full_name >>}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\linespread{1.05}
+
+\titleformat{\section}{\large\bfseries\color{accent}}{}{0pt}{}[\vspace{1pt}{\color{accent!40}\titlerule[0.6pt]}]
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+
+\setlist[itemize]{leftmargin=1.1em, labelsep=0.4em, itemsep=1pt, parsep=0pt, topsep=2pt,
+  label={\color{accent}\small\textbullet}}
+
+<# Icons only decorate: the text after each one is always printed. #>
+\newif\iffirstcontact
+\firstcontacttrue
+\newcommand{\contact}[2]{%
+  \iffirstcontact\firstcontactfalse\else\hspace{0.9em}\fi
+  \mbox{{\color{accent}\footnotesize#1}\hspace{0.3em}#2}}
+
+\newcommand{\entryhead}[2]{%
+  \textbf{#1}\hfill{\color{muted}#2}\par}
+
+\begin{document}
+
+{\namefont\fontsize{22}{24}\selectfont << profile.full_name >>}\par
+<% if profile.headline %>
+\vspace{2pt}{\large\color{accent}<< profile.headline >>}\par
+<% endif %>
+\vspace{5pt}
+{\small\raggedright
+<% if profile.email %>
+\contact{\faEnvelope}{<< href("mailto:" ~ profile.email, profile.email) >>}
+<% endif %>
+<% if profile.phone %>
+\contact{\faPhone}{<< profile.phone >>}
+<% endif %>
+<% if profile.location %>
+\contact{\faMapMarker*}{<< profile.location >>}
+<% endif %>
+<% for link in profile.links %>
+\contact{\faLink}{<< href(link.url, link.url | replace("https://", "") | replace("http://", "")) >>}
+<% endfor %>
+\par}
+
+<% for section in sections %>
+\section*{<< section.title >>}
+<% if section.kind == "entries" %>
+<% for entry in section.entries %>
+<% set grade = entry.extra.get("grade") %>
+<% set expiry = entry.extra.get("expiry_date") %>
+\entryhead{<< entry.title >><% if entry.subtitle %>\,{\color{muted}\textbar}\,\textmd{<< entry.subtitle >>}<% endif %><% if grade %>\,{\color{muted}\textbar}\,\textmd{<< grade >>}<% endif %><% if entry.url %>\hspace{0.5em}\textmd{\small{\color{accent}\faLink}\,<< href(entry.url, entry.url | replace("https://", "") | replace("http://", "")) >>}<% endif %>}{<% if entry.location %><< entry.location >><% if entry.dates %>\,\textperiodcentered\,<% endif %><% endif %><< entry.dates >><% if expiry %> -- << expiry | date >><% endif %>}
+<% if entry.description %>
+{\small << entry.description >>}\par
+<% endif %>
+<% if entry.bullets %>
+\begin{itemize}
+<% for bullet in entry.bullets %>
+  \item << bullet >>
+<% endfor %>
+\end{itemize}
+<% endif %>
+<% if not loop.last %>
+\vspace{4pt}
+<% endif %>
+<% endfor %>
+<% elif section.kind == "skills" %>
+<% for group in section.groups %>
+<% if group.category %>\textbf{<< group.category >>}:\enspace <% endif %><< group.skills | join(", ") >>\par
+<% endfor %>
+<% else %>
+<< section.text >>\par
+<% endif %>
+<% endfor %>
+
+\end{document}

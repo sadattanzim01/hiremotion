@@ -13,7 +13,50 @@ my-template/
 ```
 
 Folders and files whose names start with `.` and symlinks are ignored. Folders
-starting with `_` are ignored too, for drafts.
+starting with `_` are ignored too, for drafts. `_sample/profile.json` is the
+fictional profile used for previews and compile checks.
+
+## Starter templates
+
+| id | For | Font | Pages |
+| --- | --- | --- | --- |
+| `tech` | Software and tech roles: compact, black and white, skills last. Presets `experienced` (default) and `new-grad` | Source Sans Pro | 1 |
+
+Every starter template is original work written for HireMotion. None is
+adapted from an existing Overleaf, GitHub or other template. Contributions
+must be original too, or carry a license compatible with AGPL-3.0 and say
+where they came from.
+
+## Previews and checks
+
+With the LaTeX sandbox running on `localhost:8080`:
+
+```
+cd apps/api && uv run python scripts/template_previews.py --write-previews [id ...]
+```
+
+This compiles each template with the sample profile once per preset, fails if
+the PDF has more pages than `page_limit`, and fails unless the PDF's text layer
+holds the name, email, every section title (custom ones included) and a bullet
+in reading order, which is what an applicant tracking system reads. With
+`--write-previews` it writes page 1 of the default preset to `preview.png`,
+and fails if that is over 300 KB, well under the 500 KB file limit.
+
+## Fonts
+
+The sandbox has no network and no system fonts. Load fonts from the TeX bundle
+by file name through fontspec:
+
+```latex
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular,
+  BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+```
+
+A font or package the sandbox has not cached fails with "not found": add it to
+`docker/latex-sandbox/warmup/` and rebuild the image.
+
+Icons, such as fontawesome5's, may decorate contact details but never replace
+them: print the email, phone and links as text, so a parser can read them.
 
 ## manifest.json
 
@@ -31,7 +74,21 @@ starting with `_` are ignored too, for drafts.
   "fonts": ["Lato"],
   "main": "template.tex",
   "section_titles": { "experience": "Professional Experience" },
-  "labels": { "present": "Present", "date_separator": " -- " }
+  "labels": { "present": "Present", "date_separator": " -- " },
+  "presets": {
+    "experienced": {
+      "name": "Experienced",
+      "order": ["experience", "projects", "education", "custom", "skills"],
+      "show_summary": false
+    },
+    "new-grad": {
+      "name": "New grad",
+      "order": ["education", "experience", "projects", "custom", "skills"],
+      "hidden": ["summary"]
+    }
+  },
+  "default_preset": "experienced",
+  "options": { "accent_color": "000000" }
 }
 ```
 
@@ -47,8 +104,53 @@ starting with `_` are ignored too, for drafts.
   keep the title the user gave them.
 - `labels` sets the words used in dates: `present`, `date_separator`, and
   `months` (12 names, default `Jan` to `Dec`).
+- `presets` and `default_preset`: see [Presets](#presets).
+- `options`: see [Options](#options).
 
 Unknown fields are rejected, so a typo is reported instead of ignored.
+
+## Presets
+
+A preset is a named section layout, so one template serves, say, both a new
+graduate and someone with ten years of experience. Each has:
+
+- `name`: shown to the user.
+- `order`: section keys drawn first, in this order. `custom` places all of the
+  user's custom sections at that spot, in their own order. Sections not listed
+  come after the listed ones, in `supported_sections` order, with custom
+  sections in the user's order.
+- `hidden`: section keys left out. `custom` hides every custom section.
+- `show_summary`: `false` leaves the summary out (default `true`).
+
+`default_preset` names the preset used when none is chosen; it is required
+once there are presets. Every key a preset names must be in
+`supported_sections`, and a key may appear only once and not in both `order`
+and `hidden`. Without presets, sections follow `supported_sections`.
+
+In customize mode, an explicit order or list of hidden sections replaces the
+preset's. An explicit hidden list also replaces `show_summary`, so it must name
+`summary` to keep it out.
+
+Section orders are data, not code. Hiring conventions change, and these orders
+are meant to be updated as industry standards do: edit the manifest, no code
+change needed. Engineering and software templates put skills last, after the
+evidence (experience, projects, education) that backs them up.
+
+## Options
+
+`options` holds a template's own settings as flat `name: value` pairs
+(strings, numbers or booleans). The template reads them as
+`<< options.name >>`, escaped like any other value. For example, `tech` is
+black and white by default and uses `options.accent_color` for its headings,
+rules and icons:
+
+```latex
+\definecolor{accent}{HTML}{<< options.accent_color >>}
+```
+
+Set `"accent_color": "1F5F8B"` for a blue accent. A template that reads an
+option must get it from its own manifest: a missing one is an error, never a
+silent blank.
 
 ## Syntax
 
@@ -78,6 +180,7 @@ runs in Jinja's sandbox, so Python internals such as `__class__` are off limits.
 - `sections_by_key`: the same sections by key, for templates that place one
   section somewhere specific, such as `sections_by_key.skills` in a sidebar.
   Check `'skills' in sections_by_key` first: an empty section is not there.
+- `options`: the manifest's `options`.
 
 Every item section, built-in and custom, uses the same entry shape:
 
