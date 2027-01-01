@@ -14,7 +14,8 @@
   ItalicFont=*-RegularIt, BoldItalicFont=*-SemiboldIt]
 \newfontfamily\namefont{SourceSansPro-Bold.otf}
 
-\definecolor{accent}{HTML}{1F5F8B}
+<# Black by default; set options.accent_color in manifest.json for colour. #>
+\definecolor{accent}{HTML}{<< options.accent_color >>}
 \definecolor{muted}{HTML}{555555}
 
 \hypersetup{pdftitle={<< profile.full_name >>}, pdfauthor={<< profile.full_name >>}}

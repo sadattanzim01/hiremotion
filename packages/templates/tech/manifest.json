@@ -3,21 +3,55 @@
   "name": "Tech",
   "type": "resume",
   "industry": "tech",
-  "description": "One column, compact, accent-colored headings and an icon contact line. Skills near the top.",
+  "description": "One column, compact, with an icon contact line. Black and white by default; skills last.",
   "author": "HireMotion",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "page_limit": 1,
   "supported_sections": [
     "summary",
-    "skills",
     "experience",
     "projects",
     "education",
     "certifications",
     "awards",
     "volunteering",
-    "custom"
+    "custom",
+    "skills"
   ],
   "fonts": ["Source Sans Pro"],
-  "main": "template.tex"
+  "main": "template.tex",
+  "presets": {
+    "experienced": {
+      "name": "Experienced",
+      "order": [
+        "experience",
+        "projects",
+        "education",
+        "certifications",
+        "awards",
+        "volunteering",
+        "custom",
+        "skills"
+      ],
+      "show_summary": false
+    },
+    "new-grad": {
+      "name": "New grad",
+      "order": [
+        "education",
+        "experience",
+        "projects",
+        "certifications",
+        "awards",
+        "volunteering",
+        "custom",
+        "skills"
+      ],
+      "show_summary": false
+    }
+  },
+  "default_preset": "experienced",
+  "options": {
+    "accent_color": "000000"
+  }
 }
