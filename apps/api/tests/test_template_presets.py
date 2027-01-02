@@ -216,7 +216,7 @@ def test_options_reach_the_template_escaped(tmp_path: Path) -> None:
 
 def test_tech_presets_put_skills_last() -> None:
     manifest = TemplateLibrary(REPO_TEMPLATES).get("tech").manifest
-    assert manifest.default_preset == "experienced"
+    assert manifest.default_preset == "new-grad"
     assert manifest.options["accent_color"] == "000000"
     for preset in manifest.presets.values():
         assert preset.order[-1] == "skills"
