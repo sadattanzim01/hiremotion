@@ -25,7 +25,7 @@ Work one task at a time, in order. Mark a task `[x]` when it is merged.
 - [x] LaTeX worker: compile job via ARQ, store PDF via StorageProvider, return errors cleanly
 - [x] Template loader: read `packages/templates/*/manifest.json`, render with custom delimiters
   - Templates must render custom sections generically (any title, any number of items), not per section name
-- [ ] 5 starter templates: tech, finance, healthcare, academia CV, general/new grad
+- [x] 5 starter templates: tech, finance, healthcare, academia CV, general/new grad
 - [ ] CI job that compiles every template with sample data
 
 ### Resume Studio
