@@ -20,7 +20,7 @@ fictional profile used for previews and compile checks.
 
 | id | For | Font | Pages |
 | --- | --- | --- | --- |
-| `tech` | Software and tech roles: compact, black and white, skills last. Presets `experienced` (default) and `new-grad` | Source Sans Pro | 1 |
+| `tech` | Software and tech roles: compact, black and white. The default puts education first and skills last. Presets `new-grad` (default) and `experienced` | Source Sans Pro | 1 |
 
 Every starter template is original work written for HireMotion. None is
 adapted from an existing Overleaf, GitHub or other template. Contributions

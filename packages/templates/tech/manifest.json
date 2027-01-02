@@ -3,9 +3,9 @@
   "name": "Tech",
   "type": "resume",
   "industry": "tech",
-  "description": "One column, compact, with an icon contact line. Black and white by default; skills last.",
+  "description": "One column, compact, with an icon contact line. Black and white; the default puts education first and skills last.",
   "author": "HireMotion",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "page_limit": 1,
   "supported_sections": [
     "summary",
@@ -50,7 +50,7 @@
       "show_summary": false
     }
   },
-  "default_preset": "experienced",
+  "default_preset": "new-grad",
   "options": {
     "accent_color": "000000"
   }
