@@ -1,0 +1,56 @@
+{
+  "id": "finance",
+  "name": "Finance",
+  "type": "resume",
+  "industry": "finance",
+  "description": "Conservative one-page serif layout with a centered name and small-caps headings. Black and white; the default puts education first.",
+  "author": "HireMotion",
+  "version": "1.0.0",
+  "page_limit": 1,
+  "supported_sections": [
+    "summary",
+    "education",
+    "experience",
+    "projects",
+    "skills",
+    "certifications",
+    "awards",
+    "volunteering",
+    "custom"
+  ],
+  "fonts": ["TeX Gyre Termes"],
+  "main": "template.tex",
+  "section_titles": { "skills": "Skills & Interests" },
+  "presets": {
+    "student": {
+      "name": "Student",
+      "order": [
+        "education",
+        "experience",
+        "skills",
+        "certifications",
+        "awards",
+        "volunteering",
+        "custom"
+      ],
+      "show_summary": false
+    },
+    "experienced": {
+      "name": "Experienced",
+      "order": [
+        "experience",
+        "education",
+        "skills",
+        "certifications",
+        "awards",
+        "volunteering",
+        "custom"
+      ],
+      "show_summary": false
+    }
+  },
+  "default_preset": "student",
+  "options": {
+    "accent_color": "000000"
+  }
+}
