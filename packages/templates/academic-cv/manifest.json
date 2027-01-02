@@ -1,0 +1,48 @@
+{
+  "id": "academic-cv",
+  "name": "Academic CV",
+  "type": "resume",
+  "industry": "academia",
+  "description": "Multi-page academic CV in a serif face, with dates in a left column and page numbers. Black and white; no page limit.",
+  "author": "HireMotion",
+  "version": "1.0.0",
+  "supported_sections": [
+    "summary",
+    "education",
+    "experience",
+    "projects",
+    "custom",
+    "awards",
+    "skills",
+    "certifications",
+    "volunteering"
+  ],
+  "fonts": ["TeX Gyre Pagella"],
+  "main": "template.tex",
+  "section_titles": {
+    "experience": "Academic Appointments",
+    "projects": "Research",
+    "awards": "Honors & Awards",
+    "volunteering": "Service"
+  },
+  "presets": {
+    "cv": {
+      "name": "CV",
+      "order": [
+        "education",
+        "experience",
+        "projects",
+        "custom",
+        "awards",
+        "skills",
+        "certifications",
+        "volunteering"
+      ],
+      "show_summary": false
+    }
+  },
+  "default_preset": "cv",
+  "options": {
+    "accent_color": "000000"
+  }
+}

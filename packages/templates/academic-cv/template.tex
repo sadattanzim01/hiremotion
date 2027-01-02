@@ -1,0 +1,105 @@
+<# Academic CV: serif, dates in a left column, numbered pages. Original HireMotion template. #>
+\documentclass[11pt]{article}
+\usepackage[letterpaper, margin=0.9in, bottom=1in]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[hidelinks]{hyperref}
+
+<# Loaded by file name: the sandbox has no system fonts. #>
+\setmainfont{texgyrepagella}[
+  Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+
+<# Black by default; set options.accent_color in manifest.json for colour. #>
+\definecolor{accent}{HTML}{<< options.accent_color >>}
+\definecolor{muted}{HTML}{555555}
+
+\hypersetup{pdftitle={<< profile.full_name >>}, pdfauthor={<< profile.full_name >>}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\color{muted}<< profile.full_name >>\enspace\textperiodcentered\enspace\thepage\ of \pageref{LastPage}}
+
+\titleformat{\section}{\large\scshape\color{accent}}{}{0pt}{}[\vspace{1pt}{\color{accent}\titlerule[0.4pt]}]
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+
+<# Left column: an entry's dates, or a skill group's category. #>
+\newlength{\datewidth}
+\setlength{\datewidth}{1.45in}
+\newenvironment{cvlist}{%
+  \begin{list}{}{%
+    \setlength{\leftmargin}{\datewidth}%
+    \setlength{\labelwidth}{\dimexpr\datewidth-0.15in\relax}%
+    \setlength{\labelsep}{0.15in}%
+    \setlength{\itemsep}{6pt}\setlength{\topsep}{0pt}\setlength{\parsep}{0pt}%
+    \renewcommand{\makelabel}[1]{{\small\color{muted}##1}\hfill}}}
+  {\end{list}}
+
+\setlist[itemize]{leftmargin=1.1em, labelsep=0.4em, itemsep=1pt, parsep=0pt, topsep=2pt,
+  label={\small\textbullet}}
+
+\begin{document}
+
+\begin{center}
+{\fontsize{22}{26}\selectfont\color{accent} << profile.full_name >>}\par
+<% if profile.headline %>
+\vspace{3pt}{\itshape << profile.headline >>}\par
+<% endif %>
+\vspace{6pt}
+<% if profile.location %>
+<< profile.location >>\par
+<% endif %>
+<% if profile.email or profile.phone %>
+<% if profile.email %><< href("mailto:" ~ profile.email, profile.email) >><% endif %><% if profile.email and profile.phone %>\enspace\textperiodcentered\enspace <% endif %><< profile.phone >>\par
+<% endif %>
+<% for link in profile.links %>
+<< href(link.url, link.url | replace("https://", "") | replace("http://", "")) >><% if not loop.last %>\enspace\textperiodcentered\enspace <% endif %>
+<% endfor %>
+<% if profile.links %>
+\par
+<% endif %>
+\end{center}
+
+<% for section in sections %>
+\section*{<< section.title >>}
+<% if section.kind == "entries" %>
+\begin{cvlist}
+<% for entry in section.entries %>
+<% set grade = entry.extra.get("grade") %>
+<% set expiry = entry.extra.get("expiry_date") %>
+<% set credential = entry.extra.get("credential_id") %>
+\item[{<< entry.dates >><% if expiry %> -- << expiry | date >><% endif %>}] \textbf{<< entry.title >>}<% if entry.subtitle %>, \textit{<< entry.subtitle >>}<% endif %><% if entry.location %>, << entry.location >><% endif %>\par
+<% if grade or credential or entry.url %>
+{\small<% if grade %> << grade >><% endif %><% if credential %><% if grade %>;<% endif %> ID << credential >><% endif %><% if entry.url %><% if grade or credential %>;<% endif %> << href(entry.url, entry.url | replace("https://", "") | replace("http://", "")) >><% endif %>}\par
+<% endif %>
+<% if entry.description %>
+<< entry.description >>\par
+<% endif %>
+<% if entry.bullets %>
+\begin{itemize}
+<% for bullet in entry.bullets %>
+  \item << bullet >>
+<% endfor %>
+\end{itemize}
+<% endif %>
+<% endfor %>
+\end{cvlist}
+<% elif section.kind == "skills" %>
+\begin{cvlist}
+<% for group in section.groups %>
+\item[{<< group.category >>}] << group.skills | join(", ") >>
+<% endfor %>
+\end{cvlist}
+<% else %>
+<< section.text >>\par
+<% endif %>
+<% endfor %>
+
+\end{document}
