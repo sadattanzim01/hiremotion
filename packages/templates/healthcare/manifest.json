@@ -1,0 +1,61 @@
+{
+  "id": "healthcare",
+  "name": "Healthcare",
+  "type": "resume",
+  "industry": "healthcare",
+  "description": "Clean sans-serif layout that leads with licenses and certifications, with license numbers and expiry dates. Black and white.",
+  "author": "HireMotion",
+  "version": "1.0.0",
+  "page_limit": 2,
+  "supported_sections": [
+    "summary",
+    "certifications",
+    "experience",
+    "education",
+    "skills",
+    "volunteering",
+    "awards",
+    "projects",
+    "custom"
+  ],
+  "fonts": ["Lato"],
+  "main": "template.tex",
+  "section_titles": {
+    "certifications": "Licenses & Certifications",
+    "experience": "Clinical Experience"
+  },
+  "presets": {
+    "clinical": {
+      "name": "Clinical",
+      "order": [
+        "summary",
+        "certifications",
+        "experience",
+        "education",
+        "skills",
+        "volunteering",
+        "awards",
+        "custom"
+      ],
+      "show_summary": true
+    },
+    "new-grad": {
+      "name": "New grad",
+      "order": [
+        "summary",
+        "education",
+        "certifications",
+        "experience",
+        "skills",
+        "volunteering",
+        "awards",
+        "custom"
+      ],
+      "show_summary": true
+    }
+  },
+  "default_preset": "clinical",
+  "options": {
+    "accent_color": "000000"
+  }
+}

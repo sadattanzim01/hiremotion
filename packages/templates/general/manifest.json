@@ -1,0 +1,57 @@
+{
+  "id": "general",
+  "name": "General",
+  "type": "resume",
+  "industry": "general",
+  "description": "Plain one-page sans-serif layout for any field. Black and white; the default puts education first and skills last.",
+  "author": "HireMotion",
+  "version": "1.0.0",
+  "page_limit": 1,
+  "supported_sections": [
+    "summary",
+    "education",
+    "experience",
+    "projects",
+    "volunteering",
+    "awards",
+    "certifications",
+    "custom",
+    "skills"
+  ],
+  "fonts": ["TeX Gyre Heros"],
+  "main": "template.tex",
+  "presets": {
+    "new-grad": {
+      "name": "New grad",
+      "order": [
+        "education",
+        "experience",
+        "projects",
+        "volunteering",
+        "awards",
+        "certifications",
+        "custom",
+        "skills"
+      ],
+      "show_summary": false
+    },
+    "experienced": {
+      "name": "Experienced",
+      "order": [
+        "experience",
+        "education",
+        "projects",
+        "certifications",
+        "awards",
+        "volunteering",
+        "custom",
+        "skills"
+      ],
+      "show_summary": false
+    }
+  },
+  "default_preset": "new-grad",
+  "options": {
+    "accent_color": "000000"
+  }
+}

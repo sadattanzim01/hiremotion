@@ -21,6 +21,12 @@ fictional profile used for previews and compile checks.
 | id | For | Font | Pages |
 | --- | --- | --- | --- |
 | `tech` | Software and tech roles: compact, black and white. The default puts education first and skills last. Presets `new-grad` (default) and `experienced` | Source Sans Pro | 1 |
+| `finance` | Banking, consulting and finance: conservative serif, centered name, small-caps headings, skills titled "Skills & Interests". Presets `student` (default, education first) and `experienced` | TeX Gyre Termes | 1 |
+| `healthcare` | Clinical roles: leads with a summary and "Licenses & Certifications", showing license numbers and expiry dates; experience is titled "Clinical Experience". Presets `clinical` (default) and `new-grad` (education before licenses) | Lato | 2 |
+| `academic-cv` | Academic CV: dates in a left column, numbered pages, "Academic Appointments", "Research", "Honors & Awards" and "Service". Preset `cv` | TeX Gyre Pagella | none |
+| `general` | Any field: plain sans-serif with skills last. Presets `new-grad` (default, education first) and `experienced` | TeX Gyre Heros | 1 |
+
+All are black and white by default; set `options.accent_color` for colour.
 
 Every starter template is original work written for HireMotion. None is
 adapted from an existing Overleaf, GitHub or other template. Contributions

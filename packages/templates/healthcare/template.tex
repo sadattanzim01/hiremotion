@@ -1,0 +1,95 @@
+<# Healthcare: one column, sans-serif, licenses up front. Original HireMotion template. #>
+\documentclass[10pt]{article}
+\usepackage[letterpaper, margin=0.65in]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+<# Loaded by file name: the sandbox has no system fonts. #>
+\setmainfont{Lato}[
+  Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\newfontfamily\headfont{Lato-Bold.ttf}[LetterSpace=8]
+
+<# Black by default; set options.accent_color in manifest.json for colour. #>
+\definecolor{accent}{HTML}{<< options.accent_color >>}
+\definecolor{muted}{HTML}{4D4D4D}
+
+\hypersetup{pdftitle={<< profile.full_name >>}, pdfauthor={<< profile.full_name >>}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\linespread{1.08}
+
+\titleformat{\section}{\small\headfont\color{accent}}{}{0pt}{\MakeUppercase}[\vspace{1pt}{\color{accent}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+
+\setlist[itemize]{leftmargin=1.2em, labelsep=0.45em, itemsep=1pt, parsep=0pt, topsep=2pt,
+  label={\color{accent}\textendash}}
+
+\newif\iffirstcontact
+\firstcontacttrue
+\newcommand{\contact}[1]{%
+  \iffirstcontact\firstcontactfalse\else\hspace{0.5em}{\color{muted}\textbullet}\hspace{0.5em}\fi\mbox{#1}}
+
+<# Title and dates on the first line, subtitle and place on the second. #>
+\newcommand{\entryhead}[4]{%
+  \textbf{#1}\hfill{\color{muted}#2}\par
+  \ifx\relax#3#4\relax\else{\color{muted}#3\hfill #4}\par\fi}
+
+\begin{document}
+
+{\fontsize{22}{25}\selectfont\bfseries\color{accent} << profile.full_name >>}\par
+<% if profile.headline %>
+\vspace{2pt}{\large << profile.headline >>}\par
+<% endif %>
+\vspace{4pt}
+{\small\raggedright
+<% if profile.email %>
+\contact{<< href("mailto:" ~ profile.email, profile.email) >>}
+<% endif %>
+<% if profile.phone %>
+\contact{<< profile.phone >>}
+<% endif %>
+<% if profile.location %>
+\contact{<< profile.location >>}
+<% endif %>
+<% for link in profile.links %>
+\contact{<< href(link.url, link.url | replace("https://", "") | replace("http://", "")) >>}
+<% endfor %>
+\par}
+
+<% for section in sections %>
+\section*{<< section.title >>}
+<% if section.kind == "entries" %>
+<% for entry in section.entries %>
+<% set grade = entry.extra.get("grade") %>
+<% set expiry = entry.extra.get("expiry_date") %>
+<% set credential = entry.extra.get("credential_id") %>
+\entryhead{<< entry.title >>}{<< entry.dates >><% if expiry %>\,\textendash\,expires << expiry | date >><% endif %>}{<< entry.subtitle >><% if credential %><% if entry.subtitle %>, <% endif %>no.~<< credential >><% endif %><% if grade %><% if entry.subtitle %>, <% endif %><< grade >><% endif %><% if entry.url %><% if entry.subtitle or credential or grade %>, <% endif %><< href(entry.url, entry.url | replace("https://", "") | replace("http://", "")) >><% endif %>}{<< entry.location >>}
+<% if entry.description %>
+{\small << entry.description >>}\par
+<% endif %>
+<% if entry.bullets %>
+\begin{itemize}
+<% for bullet in entry.bullets %>
+  \item << bullet >>
+<% endfor %>
+\end{itemize}
+<% endif %>
+<% if not loop.last %>
+\vspace{5pt}
+<% endif %>
+<% endfor %>
+<% elif section.kind == "skills" %>
+<% for group in section.groups %>
+<% if group.category %>\textbf{<< group.category >>}\enspace{\color{muted}\textbar}\enspace <% endif %><< group.skills | join(", ") >>\par
+<% endfor %>
+<% else %>
+<< section.text >>\par
+<% endif %>
+<% endfor %>
+
+\end{document}

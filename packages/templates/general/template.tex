@@ -1,0 +1,93 @@
+<# General: one page, sans-serif, headings with a trailing rule. Original HireMotion template. #>
+\documentclass[10pt]{article}
+\usepackage[letterpaper, margin=0.6in]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+<# Loaded by file name: the sandbox has no system fonts. #>
+\setmainfont{texgyreheros}[
+  Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+
+<# Black by default; set options.accent_color in manifest.json for colour. #>
+\definecolor{accent}{HTML}{<< options.accent_color >>}
+\definecolor{muted}{HTML}{505050}
+
+\hypersetup{pdftitle={<< profile.full_name >>}, pdfauthor={<< profile.full_name >>}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\linespread{1.05}
+
+<# The heading, then a rule to the end of the line. #>
+\newcommand{\headingrule}[1]{#1\enspace{\color{accent!50}\leaders\hrule height 0.55ex depth -0.5ex\hfill}}
+\titleformat{\section}[hang]{\bfseries\color{accent}}{}{0pt}{\headingrule}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+
+\setlist[itemize]{leftmargin=1.1em, labelsep=0.4em, itemsep=1pt, parsep=0pt, topsep=2pt,
+  label={\color{accent}\small\textbullet}}
+
+\newif\iffirstcontact
+\firstcontacttrue
+\newcommand{\contact}[1]{%
+  \iffirstcontact\firstcontactfalse\else\enspace{\color{muted}/}\enspace\fi\mbox{#1}}
+
+\begin{document}
+
+{\fontsize{20}{23}\selectfont\bfseries\color{accent} << profile.full_name >>}\par
+<% if profile.headline %>
+\vspace{2pt}{\color{muted} << profile.headline >>}\par
+<% endif %>
+\vspace{4pt}
+{\small\raggedright
+<% if profile.email %>
+\contact{<< href("mailto:" ~ profile.email, profile.email) >>}
+<% endif %>
+<% if profile.phone %>
+\contact{<< profile.phone >>}
+<% endif %>
+<% if profile.location %>
+\contact{<< profile.location >>}
+<% endif %>
+<% for link in profile.links %>
+\contact{<< href(link.url, link.url | replace("https://", "") | replace("http://", "")) >>}
+<% endfor %>
+\par}
+
+<% for section in sections %>
+\section*{<< section.title >>}
+<% if section.kind == "entries" %>
+<% for entry in section.entries %>
+<% set grade = entry.extra.get("grade") %>
+<% set expiry = entry.extra.get("expiry_date") %>
+\textbf{<< entry.title >>}<% if entry.subtitle %>, << entry.subtitle >><% endif %>\hfill{\color{muted}<< entry.dates >><% if expiry %> -- << expiry | date >><% endif %>}\par
+<% if entry.location or grade or entry.url %>
+{\small\color{muted}<< entry.location >><% if grade %><% if entry.location %>\enspace/\enspace{}<% endif %><< grade >><% endif %><% if entry.url %><% if entry.location or grade %>\enspace/\enspace{}<% endif %><< href(entry.url, entry.url | replace("https://", "") | replace("http://", "")) >><% endif %>}\par
+<% endif %>
+<% if entry.description %>
+<< entry.description >>\par
+<% endif %>
+<% if entry.bullets %>
+\begin{itemize}
+<% for bullet in entry.bullets %>
+  \item << bullet >>
+<% endfor %>
+\end{itemize}
+<% endif %>
+<% if not loop.last %>
+\vspace{4pt}
+<% endif %>
+<% endfor %>
+<% elif section.kind == "skills" %>
+<% for group in section.groups %>
+<% if group.category %>\textbf{<< group.category >>}:\enspace <% endif %><< group.skills | join(", ") >>\par
+<% endfor %>
+<% else %>
+<< section.text >>\par
+<% endif %>
+<% endfor %>
+
+\end{document}
